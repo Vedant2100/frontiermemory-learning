@@ -1,5 +1,7 @@
 fix(delegation): run a batch on local endpoints one child at a time by default
 
+Built on hermes-agent `61898f28` (the fork's main on 2026-12-06). The audit ran Hermes `d923a5eb`.
+
 ## What this changes
 
 A delegation batch runs up to `delegation.max_concurrent_children` children at once, and the default is 10. Many local setups serve one request at a time, for example Ollama with `OLLAMA_NUM_PARALLEL=1`, as in our runs. The extra children wait in the server's queue, their first-byte watchdogs fire, and they retry.

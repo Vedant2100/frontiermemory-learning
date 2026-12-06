@@ -1,6 +1,17 @@
 hermes /learn driver: keep a session's output when it times out, take a base URL, route the task agent to learned skills
 
+Built on frontiermemory `6508416` (the fork's main on 2026-12-06). The audit ran FrontierMemory `9af28c2f`.
+
 Two commits to `src/frontier_memory/hermes_dream.py`.
+
+## Background: what our FrontierMemory audit found
+
+We ran this driver with 15 tasks × 10 conditions × 3 attempts, using a local Qwen 27B writer.
+
+- **Notes that never reach the agent.** There were 164 misses on requirements the task didn't give, in the arms that used generated notes. 9 of them happened because the notes weren't advertised, and another 9 because the notes were saved but never opened.
+- **Opened notes worked.** When the notes fully covered a check, agents met it in 42 of 42 cases when they opened the relevant file and 18 of 18 when the notes were pasted into the prompt. They met it in only 20 of 41 cases when they opened no memory file. Agents chose whether to open notes, so this is observational.
+- **Delivery mattered.** We held one note set fixed and changed only how it was delivered. Fully covered checks were met 50% of the time with notes only on disk, 83% with the skill index, and 100% with read-first or pasted notes. That gap is the reason for commit 2.
+- **Timed-out sessions left nothing.** One writer session hit the 6-hour limit after 127 first-byte timeouts and left logs but no skills. That is the reason for commit 1.
 
 ## 1. Round log, deadline and base URL
 
@@ -26,3 +37,6 @@ The new `tests/test_hermes_dream.py` uses fake Hermes modules and has four tests
 - the routing index has one `skill_view` entry per skill and stays within budget
 
 The full suite passes (129) after `uv sync --all-extras --all-groups`.
+
+Write-up and evidence: https://github.com/Vedant2100/frontiermemory-learning/tree/learn-plus-writeup/followup/learn-plus
+
