@@ -1,0 +1,20 @@
+{
+ "A-1": [
+  "awilix-implicit:R1"
+ ],
+ "A-2": [],
+ "A-3": [],
+ "B-1": [
+  "awilix-explicit:R1",
+  "awilix-implicit:R1",
+  "cookie:R5"
+ ],
+ "B-2": [
+  "awilix-explicit:R1",
+  "awilix-implicit:R1"
+ ],
+ "B-3": [
+  "awilix-implicit:R1",
+  "dapt:R9"
+ ]
+}
