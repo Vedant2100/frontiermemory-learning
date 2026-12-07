@@ -1,7 +1,5 @@
 Local-endpoint delegation and /learn guidance for agent transcripts
 
-Built on hermes-agent `61898f28` (the fork's main on 2026-12-06). The audit ran Hermes `d923a5eb`.
-
 Two changes from our FrontierMemory study, where Hermes `/learn` wrote skills from a corpus of 750 agent transcripts using a local Qwen 27B model on Ollama. Each commit can be reviewed on its own. Write-up and evidence: https://github.com/Vedant2100/frontiermemory-learning/tree/learn-plus-writeup/followup/learn-plus
 
 ## Background: what our FrontierMemory audit found
@@ -39,7 +37,7 @@ The stall depends on timing. In a later session the writer delegated 5 tasks in 
 - an explicit setting wins on local routes
 - a route with no base URL is not treated as local
 
-The delegation test suite passes with these included (101 tests).
+The delegation and subagent tests pass with these included (251 tests).
 
 ### Not included
 
@@ -70,7 +68,12 @@ We did not measure this prompt section on its own. A writer whose prompt follows
 
 Open PR #110946 deals with the length of skill descriptions. This PR does not touch that.
 
-# Test run on this branch
+# Tests and checks
 
-On this branch, the new tests, the `/learn` tests and the delegation and subagent tests give 279 passed and 6 failed. The same 6 tests fail on main (61898f28) without these commits: 3 in `test_delegate_transcript_readiness.py`, plus 3 in `test_delegate_sibling_cache.py` and `test_delegate_stall_stop_is_failure.py` that depend on test order and pass when run alone.
+Run in Hermes's own test environment, built with `python -m pm.build_env --group dev --group test` from the committed lock (Python 3.14.9, Linux):
 
+- `scripts/run_tests.sh tests/agent/test_local_endpoint_delegation.py tests/agent/subagents`: 251 passed, 0 failed.
+- `scripts/run_tests.sh` on the four `/learn` test files: 26 passed, 0 failed.
+- `python scripts/check`: all 24 checks pass on each commit.
+
+For upstream, the commits are also on two separate branches: `fix/local-endpoint-delegation-serial` and `feat/learn-from-agent-transcripts`.

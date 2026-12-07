@@ -58,7 +58,7 @@ The labelling method was checked before this run. Labellers given the notes from
 
 ### Exposure (E_c, 0 to 5)
 
-`exposure.py` checks which key passages for each requirement (short quotes from the corpus, checked by hand to state the requirement) appear in the tool results the writer received. A averaged 0.89 and B 4.33. cattrs:R6 has no key passage, so 18 requirements can be checked. Each B session reached 16 of them. No session reached w2v:R2 or w2v:R3. One passage for each is in the raw record but missing from the rendered one, so the renderer drops part of that record. `evidence/exposure.json` has the per-requirement table.
+`exposure.py` checks which key passages for each requirement (short quotes from the corpus, checked by hand to state the requirement) appear in the tool results the writer received. A averaged 0.89 and B 4.33. cattrs:R6 has no key passage, so 18 requirements can be checked. Each B session reached 16 of them. No session reached w2v:R2 or w2v:R3. The rendered corpus does hold a key passage for both, in a user turn of record t0212 and in record t0643, so the B writers did not read those records closely enough. Two further passages sit inside an agent command that the renderer cuts at 400 characters. Raising the cap to 2,000 would add those 2 of 47 passages and grow the rendered corpus by 19%, without covering any new requirement, so the cap stays. `evidence/exposure.json` has the per-requirement table.
 
 ### Misleading notes
 
@@ -74,7 +74,7 @@ Labellers flag a passage that would push the agent toward breaking a requirement
 
 ## Upstream patches
 
-The patches are in `evidence/patches/` and apply with `git am`. They are built on hermes-agent `61898f28` and frontiermemory `6508416`, the fork mains on 2026-12-06. The audit itself ran Hermes `d923a5eb` and FrontierMemory `9af28c2f`. Their author line uses a placeholder address, so re-author them before opening the PRs. PR descriptions are in `pr-descriptions/`.
+The patches are in `evidence/patches/` and apply with `git am`. They are built on hermes-agent `61898f28` and frontiermemory `6508416`, the fork mains on 2026-12-06. The audit itself ran Hermes `d923a5eb` and FrontierMemory `9af28c2f`. They are authored under the owner's GitHub noreply address. Upstream-ready PR and issue texts, following each repo's template, are in `upstream/`. `pr-descriptions/` holds the bodies of our two fork PRs and the earlier per-PR Hermes drafts.
 
 Open on our forks:
 
@@ -84,10 +84,10 @@ Open on our forks:
 
 | Repo | Patch | Bug | Tests |
 |---|---|---|---|
-| NousResearch/hermes-agent | `delegation-local-endpoints-serial`: a batch whose routes are all local endpoints runs one child at a time unless `delegation.max_concurrent_children` is set | 2 | 5 new; 101 delegation tests pass |
-| NousResearch/hermes-agent | `learn-transcript-guidance`: `/learn` guidance for agent transcripts (read every human turn, check each file's schema, weight by outcome, cover every task group, keep a coverage ledger) | 1 | 1 new; 26 `/learn` tests pass |
-| letta-ai/frontiermemory | `driver-round-log-deadline-base-url`: log each tool round as it finishes, optional deadline with partial export, `FM_HERMES_BASE_URL` | 3, 5 | new `tests/test_hermes_dream.py`; full suite 129 pass |
-| letta-ai/frontiermemory | `driver-memory-routing`: MEMORY.md lists routing entries within the 2,200-character budget | 4 | 1 new; full suite 129 pass |
+| NousResearch/hermes-agent | `delegation-local-endpoints-serial`: a batch whose routes are all local endpoints runs one child at a time unless `delegation.max_concurrent_children` is set | 2 | 5 new; 251 delegation and subagent tests pass in Hermes's own test environment; `scripts/check` passes |
+| NousResearch/hermes-agent | `learn-transcript-guidance`: `/learn` guidance for agent transcripts (read every human turn, check each file's schema, weight by outcome, cover every task group, keep a coverage ledger) | 1 | 1 new; 26 `/learn` tests pass; `scripts/check` passes |
+| letta-ai/frontiermemory | `driver-round-log-deadline-base-url`: log each tool round as it finishes, optional deadline with partial export, `FM_HERMES_BASE_URL` | 3, 5 | new `tests/test_hermes_dream.py`; full suite 128 pass |
+| letta-ai/frontiermemory | `driver-memory-routing`: with the opt-in `--memory-routing` flag, MEMORY.md lists routing entries within the 2,200-character budget; off by default | 4 | 1 new; full suite 129 pass |
 
 Open hermes-agent PR #110946 already deals with skill description length, so these patches leave it alone.
 
@@ -98,7 +98,8 @@ Open hermes-agent PR #110946 already deals with skill description length, so the
 - `evidence/exposure.json`: E_c, which requirements each session's writer was shown, and tool call counts.
 - `evidence/misleading-flags.json`: which requirements each session's notes were flagged on.
 - `evidence/patches/`: the four upstream patches.
-- `pr-descriptions/`: drafts for the three upstream PRs, and the body of our Hermes fork PR, which combines two of them (`hermes-agent-fork-pr-1.md`).
+- `upstream/`: PR texts for hermes-agent (2) and frontiermemory (2), and the two benchmark issues, ready to file.
+- `pr-descriptions/`: the bodies of our fork PRs (`hermes-agent-fork-pr-1.md`, `frontiermemory-hermes-driver.md`) and the earlier per-PR Hermes drafts.
 - Code: `../render_corpus.py`, `../hermes_learn_plus.py`, `../run_original.py`, `../score_notes.py`, `../exposure.py`, `../bcc/writer-session.sbatch`.
 
 To rerun a session you need corpus access. Set `COND` (A or B), `ID` (session name) and `CODE` (a read-only copy of the driver files) and submit `bcc/writer-session.sbatch`.

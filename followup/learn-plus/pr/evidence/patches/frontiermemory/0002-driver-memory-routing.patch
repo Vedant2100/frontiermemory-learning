@@ -1,7 +1,7 @@
-From 452bdf32c3eab89c0f97ef5439d22e21f135fee0 Mon Sep 17 00:00:00 2001
-From: Vedant-bcc <noreply@users.noreply.github.com>
-Date: Sat, 5 Dec 2026 14:06:28 -0800
-Subject: [PATCH 2/2] hermes /learn driver: MEMORY.md routes the task agent to
+From c3d539690bf6af6e978d26aa6601a283db1a5578 Mon Sep 17 00:00:00 2001
+From: Vedant2100 <70121054+Vedant2100@users.noreply.github.com>
+Date: Sun, 6 Dec 2026 15:58:21 -0800
+Subject: [PATCH 1/2] hermes /learn driver: MEMORY.md routes the task agent to
  each learned skill
 
 ---
@@ -89,6 +89,67 @@ index 068e3ea..e1de2a8 100644
 +    assert len(entries) == 12
 +    assert all(f'skill_view("s{i}")' in entries[i] for i in range(12))
 +    assert len(index) <= hermes_dream.MEMORY_CHAR_LIMIT + 200
+-- 
+2.43.7
+
+
+From 92df2323e5e3d3a1f03981e42d12128e4ec86388 Mon Sep 17 00:00:00 2001
+From: Vedant2100 <70121054+Vedant2100@users.noreply.github.com>
+Date: Sun, 6 Dec 2026 15:58:21 -0800
+Subject: [PATCH 2/2] hermes /learn driver: make MEMORY.md routing opt-in
+ (--memory-routing / FM_HERMES_MEMORY_ROUTING=1)
+
+---
+ src/frontier_memory/hermes_dream.py | 15 ++++++++++++---
+ 1 file changed, 12 insertions(+), 3 deletions(-)
+
+diff --git a/src/frontier_memory/hermes_dream.py b/src/frontier_memory/hermes_dream.py
+index a251c85..ddb586a 100644
+--- a/src/frontier_memory/hermes_dream.py
++++ b/src/frontier_memory/hermes_dream.py
+@@ -44,7 +44,7 @@ def skill_snapshot(root: Path) -> dict[str, str]:
+     return result
+ 
+ 
+-def export_skills(root: Path, destination: Path, before: dict[str, str]) -> list[str]:
++def export_skills(root: Path, destination: Path, before: dict[str, str], routing: bool = False) -> list[str]:
+     after = skill_snapshot(root)
+     changed = {name for name in before.keys() | after.keys() if before.get(name) != after.get(name)}
+     skills = []
+@@ -71,7 +71,13 @@ def export_skills(root: Path, destination: Path, before: dict[str, str]) -> list
+             target.parent.mkdir(parents=True, exist_ok=True)
+             shutil.copyfile(root / relative, target)
+             files.append(target.relative_to(destination).as_posix())
+-    (destination / "MEMORY.md").write_text(routing_index(root, skills), encoding="utf-8")
++    if routing:
++        index = routing_index(root, skills)
++    else:
++        index = "# Learned Hermes skills\n\n" + "".join(
++            f"- [{skill.as_posix()}](skills/{skill.as_posix()}/SKILL.md)\n" for skill in skills
++        )
++    (destination / "MEMORY.md").write_text(index, encoding="utf-8")
+     return ["MEMORY.md", *files]
+ 
+ 
+@@ -168,6 +174,9 @@ def main(argv: list[str] | None = None) -> int:
+     parser.add_argument("--reasoning-effort", default="high")
+     parser.add_argument("--logs", type=Path, default=Path("/logs/agent"))
+     parser.add_argument("--output", type=Path, default=Path("/memory"))
++    parser.add_argument("--memory-routing", action="store_true",
++                        default=os.environ.get("FM_HERMES_MEMORY_ROUTING") == "1",
++                        help="write MEMORY.md as routing entries that tell the task agent when to load each skill")
+     parser.add_argument("--deadline-sec", type=float, default=float(os.environ.get("FM_HERMES_DEADLINE_SEC") or 0),
+                         help="interrupt /learn after this many seconds and export the skills written so far (0: off)")
+     args = parser.parse_args(argv)
+@@ -236,7 +245,7 @@ def main(argv: list[str] | None = None) -> int:
+             meta["partial"] = True
+         elif result.get("completed") is not True or result.get("failed") or result.get("error"):
+             raise RuntimeError(f"Hermes /learn did not complete: {result.get('error') or 'incomplete turn'}")
+-        meta["memory_files"] = export_skills(home / "skills", args.output, before)
++        meta["memory_files"] = export_skills(home / "skills", args.output, before, routing=args.memory_routing)
+         meta["ok"] = True
+     except Exception as exc:
+         meta["error"] = f"{type(exc).__name__}: {exc}"
 -- 
 2.43.7
 

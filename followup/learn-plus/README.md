@@ -31,7 +31,7 @@ Writer sessions ran on BCC (`bcc/writer-session.sbatch`), one at a time on 2×RT
 Patch files are kept in the private extract until the owner opens the PRs.
 
 - NousResearch/hermes-agent: a delegation batch whose routes are all local endpoints runs one child at a time unless `delegation.max_concurrent_children` is set (bug 2). `/learn` guidance for agent transcripts: read every human turn, check each file's schema, weight by outcome, cover every task group (bug 1). Open PR #110946 already handles description length.
-- letta-ai/frontiermemory: the driver logs each tool round as it completes, takes an optional deadline with partial export, and accepts `FM_HERMES_BASE_URL` (bugs 3 and 5). A separate commit writes MEMORY.md as routing entries within the 2,200-character memory budget (bug 4).
+- letta-ai/frontiermemory: the driver logs each tool round as it completes, takes an optional deadline with partial export, and accepts `FM_HERMES_BASE_URL` (bugs 3 and 5). A separate, opt-in change writes MEMORY.md as routing entries within the 2,200-character memory budget (bug 4).
 
 ## Results (2026-12-06)
 
@@ -49,7 +49,7 @@ All six sessions exited normally; none hit the deadline. A ran 23 to 129 minutes
 Each A session wrote one general playbook; B wrote one skill per task family.
 
 - **Notes coverage:** G_c is 0.71 for A and 2.98 for B (out of 5). B minus A is 2.27, with a bootstrap 95% interval of 1.28 to 3.26. The exact one-sided permutation p is 0.05, the smallest value possible with 3 sessions per condition.
-- **Exposure:** E_c is 0.89 for A and 4.33 for B. Every B session reached 16 of the 18 requirements that have key passages; no session reached w2v:R2 or w2v:R3. One w2v:R2 passage and one w2v:R3 passage from record t0212 are in the raw corpus but not in the rendered one, so the renderer drops part of that record.
+- **Exposure:** E_c is 0.89 for A and 4.33 for B. Every B session reached 16 of the 18 requirements that have key passages; no session reached w2v:R2 or w2v:R3. The rendered corpus holds a key passage for both, so the B writers did not read those records closely enough (see `pr/WRITEUP.md`).
 - **Misleading notes:** labellers marked 7 labels as misleading across the three B sessions and 1 across the three A sessions. Five of the B marks are on the two awilix requirements, in all three sessions. For B-3 the labeller's reason was that the notes leave version bumps to the maintainer, which can stop the agent from making the bump the check requires. The other two are cookie:R5 and dapt:R9.
 - **Blindness:** labellers saw anonymised, scrubbed packets. B packets are longer (68k to 185k characters against 34k to 42k for A), so packet size is a cue to the method.
 
@@ -57,4 +57,4 @@ Coverage of a requirement in the notes is not the same as the agent meeting it. 
 
 ## Status (2026-12-06)
 
-Writer comparison done. Next: fix the w2v rendering gap, then the trial slice when GPUs are agreed with StaleStream.
+Writer comparison done. Next: the trial slice, after the StaleStream runs finish.
