@@ -80,6 +80,7 @@ Open on our forks:
 
 - Hermes fixes: https://github.com/Vedant2100/hermes-agent/pull/1
 - FrontierMemory: the modified writer as an opt-in coverage mode, plus the driver fixes: https://github.com/Vedant2100/frontiermemory/pull/1
+- Hermes skill loading in one-shot sessions: https://github.com/Vedant2100/hermes-agent/issues/2
 - Benchmark defects: [DAPT port-scan verdict](https://github.com/Vedant2100/frontiermemory/issues/2), [Eurogrid reference rounding](https://github.com/Vedant2100/frontiermemory/issues/3)
 
 | Repo | Patch | Bug | Tests |
@@ -99,7 +100,7 @@ Open hermes-agent PR #110946 already deals with skill description length, so the
 - `evidence/exposure.json`: E_c, which requirements each session's writer was shown, and tool call counts.
 - `evidence/misleading-flags.json`: which requirements each session's notes were flagged on.
 - `evidence/patches/`: the four upstream patches.
-- `upstream/`: PR texts for hermes-agent (2) and frontiermemory (3, including the coverage mode), and the two benchmark issues, ready to file.
+- `upstream/`: PR texts for hermes-agent (2) and frontiermemory (3, including the coverage mode), the Hermes one-shot skills issue, and the two benchmark issues, ready to file.
 - `pr-descriptions/`: the bodies of our fork PRs (`hermes-agent-fork-pr-1.md`, `frontiermemory-hermes-driver.md`) and the earlier per-PR Hermes drafts.
 - Code: `../render_corpus.py`, `../hermes_learn_plus.py`, `../run_original.py`, `../score_notes.py`, `../exposure.py`, `../bcc/writer-session.sbatch`.
 
