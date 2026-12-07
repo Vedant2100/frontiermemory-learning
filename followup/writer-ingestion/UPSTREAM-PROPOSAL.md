@@ -1,6 +1,6 @@
 # Proposal: Coverage-aware trajectory ingestion for Hermes /learn
 
-**Status:** Draft technical proposal; no implementation, new experimental results, or upstream pull request yet.
+**Status:** Draft proposal. A first implementation and an exploratory measurement are in [`followup/learn-plus/`](../learn-plus/). PRs are open on our forks (Vedant2100/hermes-agent #1, Vedant2100/frontiermemory #1); nothing has gone to upstream yet.
 
 ## 1. Motivation
 

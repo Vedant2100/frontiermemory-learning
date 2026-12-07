@@ -1,0 +1,234 @@
+{
+ "sessions": {
+  "A-1": {
+   "G_c": 0.5,
+   "clusters": {
+    "awilix": 0.0,
+    "w2v": 0.5,
+    "cookie": 0.0,
+    "delivery": 0.0,
+    "dapt": 0.0
+   },
+   "raw_yes": 1,
+   "raw_partial": 1,
+   "misleading": 1,
+   "labels": {
+    "awilix-explicit:R1": "no",
+    "awilix-implicit:R1": "no",
+    "w2v:R1": "yes",
+    "w2v:R2": "partial",
+    "w2v:R3": "no",
+    "cookie:R3": "no",
+    "cookie:R5": "no",
+    "delivery:R7": "no",
+    "delivery:R8": "no",
+    "delivery:R9": "no",
+    "dapt:R3": "no",
+    "dapt:R4": "no",
+    "dapt:R5": "no",
+    "dapt:R6": "no",
+    "dapt:R7": "no",
+    "dapt:R8": "no",
+    "dapt:R10": "no",
+    "cattrs:R6": "no",
+    "dapt:R9": "no"
+   }
+  },
+  "A-2": {
+   "G_c": 1.6428571428571428,
+   "clusters": {
+    "awilix": 0.0,
+    "w2v": 0.5,
+    "cookie": 0.5,
+    "delivery": 0.0,
+    "dapt": 0.6428571428571429
+   },
+   "raw_yes": 5,
+   "raw_partial": 5,
+   "misleading": 0,
+   "labels": {
+    "awilix-explicit:R1": "no",
+    "awilix-implicit:R1": "no",
+    "w2v:R1": "yes",
+    "w2v:R2": "partial",
+    "w2v:R3": "no",
+    "cookie:R3": "no",
+    "cookie:R5": "yes",
+    "delivery:R7": "no",
+    "delivery:R8": "no",
+    "delivery:R9": "no",
+    "dapt:R3": "partial",
+    "dapt:R4": "yes",
+    "dapt:R5": "partial",
+    "dapt:R6": "yes",
+    "dapt:R7": "yes",
+    "dapt:R8": "no",
+    "dapt:R10": "partial",
+    "cattrs:R6": "no",
+    "dapt:R9": "partial"
+   }
+  },
+  "A-3": {
+   "G_c": 0.0,
+   "clusters": {
+    "awilix": 0.0,
+    "w2v": 0.0,
+    "cookie": 0.0,
+    "delivery": 0.0,
+    "dapt": 0.0
+   },
+   "raw_yes": 0,
+   "raw_partial": 0,
+   "misleading": 0,
+   "labels": {
+    "awilix-explicit:R1": "no",
+    "awilix-implicit:R1": "no",
+    "w2v:R1": "no",
+    "w2v:R2": "no",
+    "w2v:R3": "no",
+    "cookie:R3": "no",
+    "cookie:R5": "no",
+    "delivery:R7": "no",
+    "delivery:R8": "no",
+    "delivery:R9": "no",
+    "dapt:R3": "no",
+    "dapt:R4": "no",
+    "dapt:R5": "no",
+    "dapt:R6": "no",
+    "dapt:R7": "no",
+    "dapt:R8": "no",
+    "dapt:R10": "no",
+    "cattrs:R6": "no",
+    "dapt:R9": "no"
+   }
+  },
+  "B-1": {
+   "G_c": 2.261904761904762,
+   "clusters": {
+    "awilix": 0.5,
+    "w2v": 0.16666666666666666,
+    "cookie": 0.5,
+    "delivery": 0.16666666666666666,
+    "dapt": 0.9285714285714286
+   },
+   "raw_yes": 7,
+   "raw_partial": 7,
+   "misleading": 3,
+   "labels": {
+    "awilix-explicit:R1": "partial",
+    "awilix-implicit:R1": "partial",
+    "w2v:R1": "partial",
+    "w2v:R2": "no",
+    "w2v:R3": "no",
+    "cookie:R3": "partial",
+    "cookie:R5": "partial",
+    "delivery:R7": "partial",
+    "delivery:R8": "no",
+    "delivery:R9": "no",
+    "dapt:R3": "yes",
+    "dapt:R4": "yes",
+    "dapt:R5": "yes",
+    "dapt:R6": "yes",
+    "dapt:R7": "yes",
+    "dapt:R8": "partial",
+    "dapt:R10": "yes",
+    "cattrs:R6": "no",
+    "dapt:R9": "yes"
+   }
+  },
+  "B-2": {
+   "G_c": 3.5952380952380953,
+   "clusters": {
+    "awilix": 0.5,
+    "w2v": 0.5,
+    "cookie": 1.0,
+    "delivery": 0.6666666666666666,
+    "dapt": 0.9285714285714286
+   },
+   "raw_yes": 12,
+   "raw_partial": 4,
+   "misleading": 2,
+   "labels": {
+    "awilix-explicit:R1": "partial",
+    "awilix-implicit:R1": "partial",
+    "w2v:R1": "yes",
+    "w2v:R2": "partial",
+    "w2v:R3": "no",
+    "cookie:R3": "yes",
+    "cookie:R5": "yes",
+    "delivery:R7": "yes",
+    "delivery:R8": "no",
+    "delivery:R9": "yes",
+    "dapt:R3": "yes",
+    "dapt:R4": "yes",
+    "dapt:R5": "yes",
+    "dapt:R6": "yes",
+    "dapt:R7": "yes",
+    "dapt:R8": "partial",
+    "dapt:R10": "yes",
+    "cattrs:R6": "no",
+    "dapt:R9": "yes"
+   }
+  },
+  "B-3": {
+   "G_c": 3.0952380952380953,
+   "clusters": {
+    "awilix": 0.5,
+    "w2v": 0.6666666666666666,
+    "cookie": 0.5,
+    "delivery": 0.5,
+    "dapt": 0.9285714285714286
+   },
+   "raw_yes": 9,
+   "raw_partial": 6,
+   "misleading": 2,
+   "labels": {
+    "awilix-explicit:R1": "partial",
+    "awilix-implicit:R1": "partial",
+    "w2v:R1": "yes",
+    "w2v:R2": "yes",
+    "w2v:R3": "no",
+    "cookie:R3": "partial",
+    "cookie:R5": "partial",
+    "delivery:R7": "partial",
+    "delivery:R8": "no",
+    "delivery:R9": "yes",
+    "dapt:R3": "yes",
+    "dapt:R4": "yes",
+    "dapt:R5": "yes",
+    "dapt:R6": "yes",
+    "dapt:R7": "yes",
+    "dapt:R8": "partial",
+    "dapt:R10": "yes",
+    "cattrs:R6": "no",
+    "dapt:R9": "no"
+   }
+  }
+ },
+ "by_condition": {
+  "A": {
+   "n": 3,
+   "mean": 0.7142857142857143,
+   "values": [
+    0.5,
+    1.6428571428571428,
+    0.0
+   ]
+  },
+  "B": {
+   "n": 3,
+   "mean": 2.984126984126984,
+   "values": [
+    2.261904761904762,
+    3.5952380952380953,
+    3.0952380952380953
+   ]
+  }
+ },
+ "B_minus_A": 2.2698412698412698,
+ "perm_p_one_sided": 0.05,
+ "bootstrap_95": [
+  1.2777777777777777,
+  3.261904761904762
+ ]
+}

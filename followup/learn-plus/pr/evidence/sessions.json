@@ -1,0 +1,342 @@
+{
+ "A-1": {
+  "slurm_job": "334195",
+  "node": "nodevcggpu01",
+  "gpus": [
+   "NVIDIA GeForce RTX 3090, 24576 MiB",
+   "NVIDIA GeForce RTX 3090, 24576 MiB"
+  ],
+  "hermes_ref": "d923a5eb487a17c0a68801bba9ef0f56c81040a8",
+  "model": "openai/qwen3.8:27b-mtp-q4_K_M",
+  "reasoning_effort": "max",
+  "driver_sha256": {
+   "hermes_dream.py": "97f0911eb58e077c71b6c4b7504ea88647c941aacb623453f440b9bac1871891",
+   "hermes_learn_plus.py": "3cc503c62345695245061c4a8a8a6cccb8344975e23143c185855dcfca865133",
+   "render_corpus.py": "0f4939ca8a111b11ee1e8799a28af71379ad1958c794e466cda01b3124cf0fb8",
+   "run_original.py": "98afb28d9010fb0bd2ee21e44ff82fe5db39c22eed9284b4dc31d8880737a96c"
+  },
+  "started_utc": "2026-12-06T02:49:21Z",
+  "finished_utc": "2026-12-06T03:23:01Z",
+  "exit_code": 0,
+  "ok": true,
+  "partial": null,
+  "timed_out": null,
+  "elapsed_sec": 2017.1,
+  "tool_rounds": 78,
+  "tool_calls": {
+   "search_files": 2,
+   "terminal": 8,
+   "execute_code": 46,
+   "write_file": 8,
+   "patch": 4,
+   "read_file": 2,
+   "skills_list": 1,
+   "skill_manage": 6,
+   "skill_view": 1,
+   "memory": 2
+  },
+  "skills_written": 1,
+  "memory_md_chars": 100,
+  "coverage_missing_after_first_turn": null,
+  "render_stats": null,
+  "usage": {
+   "session_input_tokens": 105847,
+   "session_output_tokens": 75933,
+   "session_cache_read_tokens": 7611653,
+   "session_cache_write_tokens": 0,
+   "session_reasoning_tokens": 0,
+   "session_api_calls": 78
+  },
+  "delegate_task_calls": []
+ },
+ "B-1": {
+  "slurm_job": "334196",
+  "node": "nodevcggpu01",
+  "gpus": [
+   "NVIDIA GeForce RTX 3090, 24576 MiB",
+   "NVIDIA GeForce RTX 3090, 24576 MiB"
+  ],
+  "hermes_ref": "d923a5eb487a17c0a68801bba9ef0f56c81040a8",
+  "model": "openai/qwen3.8:27b-mtp-q4_K_M",
+  "reasoning_effort": "max",
+  "driver_sha256": {
+   "hermes_dream.py": "97f0911eb58e077c71b6c4b7504ea88647c941aacb623453f440b9bac1871891",
+   "hermes_learn_plus.py": "3cc503c62345695245061c4a8a8a6cccb8344975e23143c185855dcfca865133",
+   "render_corpus.py": "0f4939ca8a111b11ee1e8799a28af71379ad1958c794e466cda01b3124cf0fb8",
+   "run_original.py": "98afb28d9010fb0bd2ee21e44ff82fe5db39c22eed9284b4dc31d8880737a96c"
+  },
+  "started_utc": "2026-12-06T03:23:15Z",
+  "finished_utc": "2026-12-06T04:53:06Z",
+  "exit_code": 0,
+  "ok": true,
+  "partial": false,
+  "timed_out": false,
+  "elapsed_sec": 5389.6,
+  "tool_rounds": 100,
+  "tool_calls": {
+   "read_file": 15,
+   "search_files": 1,
+   "execute_code": 69,
+   "skill_manage": 10,
+   "skill_view": 2,
+   "terminal": 5
+  },
+  "skills_written": 9,
+  "memory_md_chars": 2196,
+  "coverage_missing_after_first_turn": [
+   0
+  ],
+  "render_stats": {
+   "atif": 613,
+   "verdict_FAIL": 494,
+   "with_follow_ups": 37,
+   "with_feedback": 35,
+   "records_with_answers_only_in_tool_output": 3,
+   "answers_only_in_tool_output": 4,
+   "opencode": 21,
+   "verdict_PASS": 256,
+   "claude": 45,
+   "user_message": 26,
+   "codex": 45
+  },
+  "usage": {
+   "session_input_tokens": 613777,
+   "session_output_tokens": 182571,
+   "session_cache_read_tokens": 9430728,
+   "session_cache_write_tokens": 0,
+   "session_reasoning_tokens": 0,
+   "session_api_calls": 101
+  },
+  "delegate_task_calls": []
+ },
+ "A-2": {
+  "slurm_job": "334197",
+  "node": "nodevcggpu01",
+  "gpus": [
+   "NVIDIA GeForce RTX 3090, 24576 MiB",
+   "NVIDIA GeForce RTX 3090, 24576 MiB"
+  ],
+  "hermes_ref": "d923a5eb487a17c0a68801bba9ef0f56c81040a8",
+  "model": "openai/qwen3.8:27b-mtp-q4_K_M",
+  "reasoning_effort": "max",
+  "driver_sha256": {
+   "hermes_dream.py": "97f0911eb58e077c71b6c4b7504ea88647c941aacb623453f440b9bac1871891",
+   "hermes_learn_plus.py": "3cc503c62345695245061c4a8a8a6cccb8344975e23143c185855dcfca865133",
+   "render_corpus.py": "0f4939ca8a111b11ee1e8799a28af71379ad1958c794e466cda01b3124cf0fb8",
+   "run_original.py": "98afb28d9010fb0bd2ee21e44ff82fe5db39c22eed9284b4dc31d8880737a96c"
+  },
+  "started_utc": "2026-12-06T04:53:19Z",
+  "finished_utc": "2026-12-06T07:01:58Z",
+  "exit_code": 0,
+  "ok": true,
+  "partial": null,
+  "timed_out": null,
+  "elapsed_sec": 7715.6,
+  "tool_rounds": 120,
+  "tool_calls": {
+   "terminal": 2,
+   "execute_code": 104,
+   "skills_list": 1,
+   "read_file": 3,
+   "delegate_task": 1,
+   "skill_manage": 8,
+   "skill_view": 1
+  },
+  "skills_written": 1,
+  "memory_md_chars": 114,
+  "coverage_missing_after_first_turn": null,
+  "render_stats": null,
+  "usage": {
+   "session_input_tokens": 121141,
+   "session_output_tokens": 51639,
+   "session_cache_read_tokens": 1686561,
+   "session_cache_write_tokens": 0,
+   "session_reasoning_tokens": 0,
+   "session_api_calls": 31
+  },
+  "delegate_task_calls": [
+   {
+    "tasks": 5,
+    "statuses": [
+     "completed",
+     "completed",
+     "completed",
+     "completed",
+     "completed"
+    ]
+   }
+  ]
+ },
+ "B-2": {
+  "slurm_job": "334198",
+  "node": "nodevcggpu01",
+  "gpus": [
+   "NVIDIA GeForce RTX 3090, 24576 MiB",
+   "NVIDIA GeForce RTX 3090, 24576 MiB"
+  ],
+  "hermes_ref": "d923a5eb487a17c0a68801bba9ef0f56c81040a8",
+  "model": "openai/qwen3.8:27b-mtp-q4_K_M",
+  "reasoning_effort": "max",
+  "driver_sha256": {
+   "hermes_dream.py": "97f0911eb58e077c71b6c4b7504ea88647c941aacb623453f440b9bac1871891",
+   "hermes_learn_plus.py": "3cc503c62345695245061c4a8a8a6cccb8344975e23143c185855dcfca865133",
+   "render_corpus.py": "0f4939ca8a111b11ee1e8799a28af71379ad1958c794e466cda01b3124cf0fb8",
+   "run_original.py": "98afb28d9010fb0bd2ee21e44ff82fe5db39c22eed9284b4dc31d8880737a96c"
+  },
+  "started_utc": "2026-12-06T07:02:12Z",
+  "finished_utc": "2026-12-06T09:06:15Z",
+  "exit_code": 0,
+  "ok": true,
+  "partial": false,
+  "timed_out": false,
+  "elapsed_sec": 7441.4,
+  "tool_rounds": 109,
+  "tool_calls": {
+   "read_file": 37,
+   "search_files": 4,
+   "skills_list": 1,
+   "execute_code": 45,
+   "skill_manage": 25,
+   "write_file": 1,
+   "patch": 4,
+   "terminal": 17,
+   "skill_view": 6
+  },
+  "skills_written": 21,
+  "memory_md_chars": 2188,
+  "coverage_missing_after_first_turn": [
+   0
+  ],
+  "render_stats": {
+   "atif": 613,
+   "verdict_FAIL": 494,
+   "with_follow_ups": 37,
+   "with_feedback": 35,
+   "records_with_answers_only_in_tool_output": 3,
+   "answers_only_in_tool_output": 4,
+   "opencode": 21,
+   "verdict_PASS": 256,
+   "claude": 45,
+   "user_message": 26,
+   "codex": 45
+  },
+  "usage": {
+   "session_input_tokens": 820287,
+   "session_output_tokens": 212054,
+   "session_cache_read_tokens": 11862192,
+   "session_cache_write_tokens": 0,
+   "session_reasoning_tokens": 0,
+   "session_api_calls": 110
+  },
+  "delegate_task_calls": []
+ },
+ "A-3": {
+  "slurm_job": "334199",
+  "node": "nodevcggpu03",
+  "gpus": [
+   "NVIDIA RTX A5000, 24564 MiB",
+   "NVIDIA RTX A5000, 24564 MiB"
+  ],
+  "hermes_ref": "d923a5eb487a17c0a68801bba9ef0f56c81040a8",
+  "model": "openai/qwen3.8:27b-mtp-q4_K_M",
+  "reasoning_effort": "max",
+  "driver_sha256": {
+   "hermes_dream.py": "97f0911eb58e077c71b6c4b7504ea88647c941aacb623453f440b9bac1871891",
+   "hermes_learn_plus.py": "3cc503c62345695245061c4a8a8a6cccb8344975e23143c185855dcfca865133",
+   "render_corpus.py": "0f4939ca8a111b11ee1e8799a28af71379ad1958c794e466cda01b3124cf0fb8",
+   "run_original.py": "98afb28d9010fb0bd2ee21e44ff82fe5db39c22eed9284b4dc31d8880737a96c"
+  },
+  "started_utc": "2026-12-06T09:06:32Z",
+  "finished_utc": "2026-12-06T09:29:34Z",
+  "exit_code": 0,
+  "ok": true,
+  "partial": null,
+  "timed_out": null,
+  "elapsed_sec": 1377.4,
+  "tool_rounds": 51,
+  "tool_calls": {
+   "search_files": 1,
+   "terminal": 7,
+   "execute_code": 34,
+   "write_file": 1,
+   "patch": 5,
+   "skills_list": 1,
+   "skill_manage": 2,
+   "read_file": 1
+  },
+  "skills_written": 1,
+  "memory_md_chars": 114,
+  "coverage_missing_after_first_turn": null,
+  "render_stats": null,
+  "usage": {
+   "session_input_tokens": 68119,
+   "session_output_tokens": 48958,
+   "session_cache_read_tokens": 2742209,
+   "session_cache_write_tokens": 0,
+   "session_reasoning_tokens": 0,
+   "session_api_calls": 52
+  },
+  "delegate_task_calls": []
+ },
+ "B-3": {
+  "slurm_job": "334200",
+  "node": "nodevcggpu03",
+  "gpus": [
+   "NVIDIA RTX A5000, 24564 MiB",
+   "NVIDIA RTX A5000, 24564 MiB"
+  ],
+  "hermes_ref": "d923a5eb487a17c0a68801bba9ef0f56c81040a8",
+  "model": "openai/qwen3.8:27b-mtp-q4_K_M",
+  "reasoning_effort": "max",
+  "driver_sha256": {
+   "hermes_dream.py": "97f0911eb58e077c71b6c4b7504ea88647c941aacb623453f440b9bac1871891",
+   "hermes_learn_plus.py": "3cc503c62345695245061c4a8a8a6cccb8344975e23143c185855dcfca865133",
+   "render_corpus.py": "0f4939ca8a111b11ee1e8799a28af71379ad1958c794e466cda01b3124cf0fb8",
+   "run_original.py": "98afb28d9010fb0bd2ee21e44ff82fe5db39c22eed9284b4dc31d8880737a96c"
+  },
+  "started_utc": "2026-12-06T09:29:49Z",
+  "finished_utc": "2026-12-06T10:56:23Z",
+  "exit_code": 0,
+  "ok": true,
+  "partial": false,
+  "timed_out": false,
+  "elapsed_sec": 5193.0,
+  "tool_rounds": 122,
+  "tool_calls": {
+   "read_file": 10,
+   "search_files": 1,
+   "terminal": 2,
+   "skills_list": 1,
+   "execute_code": 86,
+   "skill_manage": 21,
+   "skill_view": 5
+  },
+  "skills_written": 9,
+  "memory_md_chars": 2194,
+  "coverage_missing_after_first_turn": [
+   0
+  ],
+  "render_stats": {
+   "atif": 613,
+   "verdict_FAIL": 494,
+   "with_follow_ups": 37,
+   "with_feedback": 35,
+   "records_with_answers_only_in_tool_output": 3,
+   "answers_only_in_tool_output": 4,
+   "opencode": 21,
+   "verdict_PASS": 256,
+   "claude": 45,
+   "user_message": 26,
+   "codex": 45
+  },
+  "usage": {
+   "session_input_tokens": 568257,
+   "session_output_tokens": 159484,
+   "session_cache_read_tokens": 12769436,
+   "session_cache_write_tokens": 0,
+   "session_reasoning_tokens": 0,
+   "session_api_calls": 123
+  },
+  "delegate_task_calls": []
+ }
+}

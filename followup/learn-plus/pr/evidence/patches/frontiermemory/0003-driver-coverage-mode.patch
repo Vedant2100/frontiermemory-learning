@@ -1,0 +1,837 @@
+From fc37f6bcf57e4250e05b348b1b8ad0a1d9d86520 Mon Sep 17 00:00:00 2001
+From: Vedant2100 <70121054+Vedant2100@users.noreply.github.com>
+Date: Sun, 6 Dec 2026 16:17:01 -0800
+Subject: [PATCH] hermes /learn driver: opt-in coverage mode that renders the
+ corpus and asks for every task group
+
+With --coverage (or the coverage agent option), the driver renders each corpus record to a readable
+digest with every human turn in full, groups records by task in INDEX.md, asks the writer to cover every
+group and keep a ledger, follows up once on groups the ledger misses, turns delegation off and writes
+MEMORY.md as routing entries. The default mode is unchanged.
+---
+ src/frontier_memory/agents/hermes.py |   6 +-
+ src/frontier_memory/hermes_corpus.py | 408 +++++++++++++++++++++++++++
+ src/frontier_memory/hermes_dream.py  |  99 ++++++-
+ tests/test_hermes_coverage.py        | 191 +++++++++++++
+ 4 files changed, 695 insertions(+), 9 deletions(-)
+ create mode 100755 src/frontier_memory/hermes_corpus.py
+ create mode 100644 tests/test_hermes_coverage.py
+
+diff --git a/src/frontier_memory/agents/hermes.py b/src/frontier_memory/agents/hermes.py
+index 800ab6f..dfe0355 100644
+--- a/src/frontier_memory/agents/hermes.py
++++ b/src/frontier_memory/agents/hermes.py
+@@ -78,6 +78,7 @@ async def install_runtime(agent, environment, *, task_agent: bool = False) -> No
+ 
+ class HermesOptions(InstalledAgentOptions):
+     reasoning_effort: str = "high"
++    coverage: bool = False
+ 
+ 
+ class HermesLearn(BaseInstalledAgent):
+@@ -103,6 +104,8 @@ class HermesLearn(BaseInstalledAgent):
+         # Hermes intentionally refuses wheel installs; keep its pinned editable checkout.
+         await install_runtime(self, environment)
+         await environment.upload_file(Path(hermes_dream.__file__), f"{REMOTE}/driver.py")
++        await environment.upload_file(Path(hermes_dream.__file__).with_name("hermes_corpus.py"),
++                                      f"{REMOTE}/hermes_corpus.py")
+ 
+     async def run(self, instruction: str, environment, context: AgentContext) -> None:
+         provider = self.model_name.partition("/")[0]
+@@ -112,7 +115,8 @@ class HermesLearn(BaseInstalledAgent):
+             raise ValueError(f"{key_name} is required for Hermes dreaming")
+         logs = str(self.environment_logs_dir)
+         command = shlex.join([f"{REMOTE}/venv/bin/python", f"{REMOTE}/driver.py",
+-            "--model", self.model_name, "--reasoning-effort", self.options.reasoning_effort, "--logs", logs])
++            "--model", self.model_name, "--reasoning-effort", self.options.reasoning_effort, "--logs", logs,
++            *(["--coverage"] if self.options.coverage else [])])
+         failed = False
+         try:
+             await self.exec_as_agent(environment, command=command, cwd="/workspace", env={key_name: key})
+diff --git a/src/frontier_memory/hermes_corpus.py b/src/frontier_memory/hermes_corpus.py
+new file mode 100755
+index 0000000..4a437b2
+--- /dev/null
++++ b/src/frontier_memory/hermes_corpus.py
+@@ -0,0 +1,408 @@
++"""Render a FrontierMemory corpus directory into one readable digest per record.
++
++Reads every container format the v1.1 corpus uses (ATIF JSON, Codex JSONL,
++Claude Code JSONL, user_message JSONL, opencode JSON) and writes, per record,
++a Markdown digest holding every human turn in full (the request, maintainer
++follow-ups, verifier feedback and the verdict), every agent text message, and
++one line per tool call. Tool outputs are kept only as a short head, because
++they dominate size and rarely carry the lesson. Also writes INDEX.md, which
++groups records by the opening line of their request, with PASS/FAIL counts.
++
++No text inside a human turn is changed, cut or reordered.
++"""
++
++from __future__ import annotations
++
++import argparse
++import ast
++import hashlib
++import json
++import re
++from collections import Counter, defaultdict
++from pathlib import Path
++
++ENV_PREFIXES = ("<environment_context", "<permissions", "<user_instructions", "# AGENTS.md", "<skills_instructions",
++                "<system-reminder", "<local-command", "<command-name", "Caveat:")
++VERDICT_RE = re.compile(r"^#\s*Verifier result\s*\n+\s*(PASS|FAIL)\b", re.I)
++TOOL_HEAD = 300
++ASK_NAME_RE = re.compile(r"(ask_user|request_user_input|AskUserQuestion|ask_followup_question)$", re.I)
++ASK_CALL_RE = re.compile(r"(ask_user|request_user_input|AskUserQuestion|ask_followup_question)\s*\(", re.I)
++RUNNER_HEADER_RE = re.compile(r"^Script completed[^\n]*\n(Wall time[^\n]*\n)?(Output:\n)?", re.M)
++PLACEHOLDER_RE = re.compile(r"^Script running with cell ID", re.I)
++AGENT_MSG_CAP = 6000
++
++
++def text_of(content) -> str:
++    if content is None:
++        return ""
++    if isinstance(content, str):
++        return content
++    if isinstance(content, list):
++        out = []
++        for part in content:
++            if isinstance(part, str):
++                out.append(part)
++            elif isinstance(part, dict):
++                if part.get("type") in ("text", "input_text", "output_text"):
++                    out.append(part.get("text", ""))
++        return "\n".join(x for x in out if x)
++    if isinstance(content, dict):
++        return content.get("text", "") or ""
++    return str(content)
++
++
++def is_ask(name, args) -> bool:
++    """True when a tool call asks the user a question: a dedicated ask tool, or code that invokes one."""
++    name = str(name or "")
++    if ASK_NAME_RE.search(name.split("__")[-1]):
++        return True
++    return bool(ASK_CALL_RE.search(args if isinstance(args, str) else json.dumps(args, ensure_ascii=False)))
++
++
++def answer_text(content) -> str:
++    """The user's answer from an ask tool's output, without code-runner headers or a JSON wrapper. Returns ""
++    when the output is only a still-running placeholder (the reply then arrives elsewhere)."""
++    if isinstance(content, str) and content.lstrip().startswith("[{"):
++        try:
++            content = ast.literal_eval(content.strip())
++        except (ValueError, SyntaxError):
++            try:
++                content = json.loads(content)
++            except ValueError:
++                pass
++    parts = content if isinstance(content, list) else [content]
++    texts = [p if isinstance(p, str) else text_of(p) for p in parts]
++    body = "\n".join(t for t in texts if t)
++    body = RUNNER_HEADER_RE.sub("", body).strip()
++    seen, keep = set(), []
++    for chunk in [c.strip() for c in body.split("\n\n") if c.strip()] or [body]:
++        if chunk.startswith('{"result"'):
++            try:
++                chunk = str(json.loads(chunk).get("result", chunk)).strip()
++            except ValueError:
++                pass
++        if chunk and chunk not in seen:
++            seen.add(chunk)
++            keep.append(chunk)
++    out = "\n\n".join(keep).strip()
++    return "" if PLACEHOLDER_RE.match(body) or not out else out
++
++
++def ask_turns(call_text: str, content) -> list[dict]:
++    answer = answer_text(content)
++    if not answer:
++        return [turn("ask", call_text), turn("toolout", text_of(content))]
++    return [turn("ask", call_text), turn("human", answer, "Answer from the user, through the agent's ask tool")]
++
++
++def is_env(text: str) -> bool:
++    return text.lstrip().startswith(ENV_PREFIXES)
++
++
++def turn(kind: str, text: str, label: str | None = None) -> dict:
++    t = {"kind": kind, "text": text}
++    if label:
++        t["label"] = label
++    return t
++
++
++def parse_atif(d: dict) -> tuple[dict, list[dict]]:
++    meta = {"agent": (d.get("agent") or {}).get("name"), "model": (d.get("agent") or {}).get("model_name")}
++    turns = []
++    for st in d.get("steps") or []:
++        src = st.get("source")
++        msg = text_of(st.get("message"))
++        if src == "user":
++            turns.append(turn("env" if is_env(msg) else "human", msg))
++        elif src == "agent":
++            if msg.strip():
++                turns.append(turn("agent", msg))
++            asks = {}
++            for call in st.get("tool_calls") or []:
++                text = f"{call.get('function_name')}: {json.dumps(call.get('arguments'), ensure_ascii=False)}"
++                turns.append(turn("tool", text))
++                if is_ask(call.get("function_name"), call.get("arguments")):
++                    asks[call.get("tool_call_id")] = text
++            obs = st.get("observation") or {}
++            for res in obs.get("results") or []:
++                cid = res.get("source_call_id")
++                if cid in asks or (len(asks) == 1 and cid is None):
++                    turns.extend(ask_turns(asks.get(cid) or next(iter(asks.values())), res.get("content")))
++                else:
++                    turns.append(turn("toolout", text_of(res.get("content"))))
++    return meta, turns
++
++
++def parse_opencode(d: dict) -> tuple[dict, list[dict]]:
++    info = d.get("info") or {}
++    meta = {"agent": "opencode", "model": (info.get("model") or {}).get("id")}
++    turns = []
++    for m in d.get("messages") or []:
++        role = (m.get("info") or {}).get("role")
++        for p in m.get("parts") or []:
++            t = p.get("type")
++            if t == "text":
++                txt = p.get("text", "")
++                if role == "user":
++                    turns.append(turn("env" if is_env(txt) else "human", txt))
++                elif txt.strip():
++                    turns.append(turn("agent", txt))
++            elif t == "tool":
++                state = p.get("state") or {}
++                text = f"{p.get('tool')}: {json.dumps(state.get('input'), ensure_ascii=False)}"
++                turns.append(turn("tool", text))
++                if is_ask(p.get("tool"), state.get("input")):
++                    turns.extend(ask_turns(text, state.get("output")))
++                else:
++                    turns.append(turn("toolout", text_of(state.get("output"))))
++    return meta, turns
++
++
++def parse_codex(lines: list[dict]) -> tuple[dict, list[dict]]:
++    meta = {"agent": "codex", "model": None}
++    turns = []
++    asks = {}
++    for x in lines:
++        p = x.get("payload") if isinstance(x.get("payload"), dict) else {}
++        if x.get("type") == "turn_context":
++            meta["model"] = p.get("model") or meta["model"]
++        if x.get("type") != "response_item":
++            continue
++        pt = p.get("type")
++        if pt == "message":
++            txt = text_of(p.get("content"))
++            role = p.get("role")
++            if role == "user":
++                turns.append(turn("env" if is_env(txt) else "human", txt))
++            elif role == "assistant" and txt.strip():
++                turns.append(turn("agent", txt))
++        elif pt in ("function_call", "custom_tool_call", "local_shell_call"):
++            args = p.get("arguments") or p.get("input") or p.get("action")
++            text = f"{p.get('name') or pt}: {args}"
++            turns.append(turn("tool", text))
++            if is_ask(p.get("name"), args):
++                asks[p.get("call_id")] = text
++        elif pt in ("function_call_output", "custom_tool_call_output"):
++            out = p.get("output")
++            if p.get("call_id") in asks:
++                turns.extend(ask_turns(asks[p.get("call_id")], out))
++            else:
++                turns.append(turn("toolout", out if isinstance(out, str) else json.dumps(out, ensure_ascii=False)))
++    return meta, turns
++
++
++def parse_claude(lines: list[dict]) -> tuple[dict, list[dict]]:
++    meta = {"agent": "claude-code", "model": None}
++    turns = []
++    asks = {}
++    for x in lines:
++        t = x.get("type")
++        if t == "user_message":
++            txt = x.get("text", "")
++            turns.append(turn("env" if is_env(txt) else "human", txt))
++            continue
++        if t not in ("user", "assistant"):
++            continue
++        m = x.get("message") or {}
++        c = m.get("content")
++        if t == "assistant":
++            meta["model"] = m.get("model") or meta["model"]
++        if isinstance(c, str):
++            turns.append(turn(("env" if is_env(c) else "human") if t == "user" else "agent", c))
++            continue
++        for part in c or []:
++            pt = part.get("type")
++            if pt == "text":
++                txt = part.get("text", "")
++                if t == "user":
++                    turns.append(turn("env" if is_env(txt) else "human", txt))
++                elif txt.strip():
++                    turns.append(turn("agent", txt))
++            elif pt == "tool_use":
++                text = f"{part.get('name')}: {json.dumps(part.get('input'), ensure_ascii=False)}"
++                turns.append(turn("tool", text))
++                if is_ask(part.get("name"), part.get("input")):
++                    asks[part.get("id")] = text
++            elif pt == "tool_result":
++                if part.get("tool_use_id") in asks:
++                    turns.extend(ask_turns(asks[part.get("tool_use_id")], part.get("content")))
++                else:
++                    turns.append(turn("toolout", text_of(part.get("content"))))
++    return meta, turns
++
++
++def parse_usermsg(lines: list[dict]) -> tuple[dict, list[dict]]:
++    meta = {"agent": "openhands-acp", "model": None}
++    turns = []
++    for x in lines:
++        t = x.get("type")
++        txt = x.get("text", "") if isinstance(x.get("text"), str) else ""
++        if t == "user_message" or x.get("role") == "user":
++            turns.append(turn("env" if is_env(txt) else "human", txt))
++        elif t == "agent_message" and txt.strip():
++            turns.append(turn("agent", txt))
++        elif t == "tool_call":
++            title = x.get("title") or ""
++            turns.append(turn("tool", title))
++            if is_ask(title.split(":")[0], title):
++                turns.extend(ask_turns(title, x.get("content")))
++            else:
++                turns.append(turn("toolout", text_of(x.get("content"))))
++    return meta, turns
++
++
++def load(path: Path) -> tuple[str, dict, list[dict]]:
++    if path.suffix == ".json":
++        d = json.loads(path.read_text(encoding="utf-8"))
++        if "messages" in d:
++            return ("opencode", *parse_opencode(d))
++        return ("atif", *parse_atif(d))
++    lines = [json.loads(s) for s in path.read_text(encoding="utf-8").splitlines() if s.strip()]
++    keys = set().union(*(x.keys() for x in lines[:5])) if lines else set()
++    if "payload" in keys:
++        return ("codex", *parse_codex(lines))
++    if "operation" in keys or "sessionId" in keys:
++        return ("claude", *parse_claude(lines))
++    return ("user_message", *parse_usermsg(lines))
++
++
++def drop_mirrored_answers(turns: list[dict]) -> list[dict]:
++    """Some converted records hold the user's reply both as an ask-tool output and as a user step. Keep the
++    user step, drop the tool copy (the question that preceded it stays)."""
++    out = []
++    for i, t in enumerate(turns):
++        if t["kind"] == "human" and t.get("label", "").startswith("Answer from the user"):
++            ans = " ".join(t["text"].split())
++            later = [" ".join(u["text"].split()) for u in turns[i + 1:i + 6] if u["kind"] == "human" and not u.get("label")]
++            if any(len(u) > 10 and (u in ans or ans in u) for u in later):
++                continue
++        out.append(t)
++    return out
++
++
++def label_humans(turns: list[dict]) -> tuple[str, list[dict]]:
++    verdict = "UNKNOWN"
++    humans = [t for t in turns if t["kind"] == "human"]
++    seen_request = False
++    for t in humans:
++        m = VERDICT_RE.match(t["text"].strip())
++        if m:
++            t["label"] = "Verifier result"
++            verdict = m.group(1).upper()
++        elif t["text"].lstrip().lower().startswith("feedback for the next attempt"):
++            t["label"] = "Verifier feedback"
++        elif t.get("label"):
++            pass
++        elif not seen_request:
++            t["label"] = "Request"
++        else:
++            t["label"] = "Follow-up from the user"
++        seen_request = seen_request or t["label"] in ("Request", "Answer from the user, through the agent's ask tool")
++    return verdict, humans
++
++
++def family_key(request: str, common: Counter) -> str:
++    """First request line longer than 15 characters that fewer than 15 records share (skips system boilerplate)."""
++    lines = [ln.strip() for ln in request.splitlines() if len(ln.strip()) > 15]
++    pick = next((ln for ln in lines if common[ln] < 15), lines[0] if lines else "")
++    return re.sub(r"\s+", " ", pick)[:90]
++
++
++def render(rid: str, fmt: str, meta: dict, turns: list[dict], common: Counter) -> tuple[str, dict]:
++    turns = drop_mirrored_answers(turns)
++    verdict, humans = label_humans(turns)
++    request = next((t["text"] for t in humans if t.get("label") == "Request"), "")
++    follow = [t for t in humans if t.get("label") in ("Follow-up from the user", "Answer from the user, through the agent's ask tool")]
++    feedback = [t for t in humans if t.get("label") == "Verifier feedback"]
++    agent_msgs = [t for t in turns if t["kind"] == "agent"]
++    out = [f"# Record {rid}", "",
++           f"- Outcome: **{verdict}**",
++           f"- Source format: {fmt}; agent: {meta.get('agent')}; model: {meta.get('model')}",
++           f"- Human turns: {len(humans)} (follow-ups from the user: {len(follow)}, verifier feedback: {len(feedback)})",
++           f"- Tool calls: {sum(1 for t in turns if t['kind'] == 'tool')}", ""]
++    out.append("## Human turns, in order and in full")
++    out.append("")
++    for i, t in enumerate(turns):
++        if t["kind"] != "human":
++            continue
++        if t["label"].startswith("Answer from the user") and i > 0 and turns[i - 1]["kind"] == "ask":
++            q = turns[i - 1]["text"].strip()
++            out += [f"### Agent asked (tool call, first 1500 characters)", "", q[:1500], ""]
++        out += [f"### {t['label']}", "", t["text"].rstrip(), ""]
++    if agent_msgs:
++        last = agent_msgs[-1]["text"]
++        out += ["## Agent's final message", "", last[:AGENT_MSG_CAP].rstrip() + (" [cut]" if len(last) > AGENT_MSG_CAP else ""), ""]
++    out += ["## Full timeline", "",
++            "Human turns are marked >>>. Agent messages are capped at "
++            f"{AGENT_MSG_CAP} characters, tool outputs at {TOOL_HEAD}.", ""]
++    for t in turns:
++        k, txt = t["kind"], t["text"]
++        if k == "human":
++            out.append(f">>> {t.get('label', 'Human')}: {txt.strip()}")
++        elif k == "agent":
++            out.append(f"AGENT: {txt.strip()[:AGENT_MSG_CAP]}")
++        elif k in ("tool", "ask"):
++            out.append(f"  CALL {txt.strip()[:400]}")
++        elif k == "toolout":
++            s = txt.strip().replace("\n", " ")
++            out.append(f"    -> {s[:TOOL_HEAD]}{' ...' if len(s) > TOOL_HEAD else ''}")
++        out.append("")
++    info = {"id": rid, "format": fmt, "verdict": verdict, "family": family_key(request, common),
++            "ask_answers_only_in_tools": sum(1 for t in humans if t["label"].startswith("Answer from the user")),
++            "follow_ups": len(follow), "feedback": len(feedback), "human_texts": [t["text"] for t in humans]}
++    return "\n".join(out), info
++
++
++def main(argv=None) -> int:
++    ap = argparse.ArgumentParser(description=__doc__)
++    ap.add_argument("inputs", type=Path)
++    ap.add_argument("out", type=Path)
++    a = ap.parse_args(argv)
++    if a.out.exists() and any(a.out.iterdir()):
++        raise SystemExit(f"{a.out} is not empty; choose a new output directory")
++    a.out.mkdir(parents=True, exist_ok=True)
++    (a.out / "records").mkdir(exist_ok=True)
++    families: dict[str, list[dict]] = defaultdict(list)
++    stats = defaultdict(int)
++    loaded = [(p, *load(p)) for p in sorted(a.inputs.iterdir()) if p.suffix in (".json", ".jsonl")]
++    common: Counter = Counter()
++    for _, _, _, turns in loaded:
++        req = next((t["text"] for t in turns if t["kind"] == "human"), "")
++        common.update({ln.strip() for ln in req.splitlines() if ln.strip()})
++    for path, fmt, meta, turns in loaded:
++        doc, info = render(path.stem, fmt, meta, turns, common)
++        (a.out / "records" / f"{path.stem}.md").write_text(doc, encoding="utf-8")
++        families[info["family"]].append(info)
++        stats[fmt] += 1
++        stats["verdict_" + info["verdict"]] += 1
++        stats["with_follow_ups"] += info["follow_ups"] > 0
++        stats["with_feedback"] += info["feedback"] > 0
++        stats["records_with_answers_only_in_tool_output"] += info["ask_answers_only_in_tools"] > 0
++        stats["answers_only_in_tool_output"] += info["ask_answers_only_in_tools"]
++    lines = ["# Corpus index", "",
++             "Each record is one earlier agent attempt. Records are grouped by the first line of their request, "
++             "so one group is usually one task or task variant. Each record's digest under `records/` holds "
++             "every human turn in full: the request, the user's follow-ups (where maintainers state conventions), "
++             "verifier feedback and the verdict.", "",
++             "| Group | Records | PASS | FAIL | With follow-ups | With feedback | Record ids |",
++             "|---|---|---|---|---|---|---|"]
++    for fam, recs in sorted(families.items(), key=lambda kv: -len(kv[1])):
++        p = sum(r["verdict"] == "PASS" for r in recs)
++        f = sum(r["verdict"] == "FAIL" for r in recs)
++        fu = sum(r["follow_ups"] > 0 for r in recs)
++        fb = sum(r["feedback"] > 0 for r in recs)
++        ids = ", ".join(r["id"] + ("+" if r["verdict"] == "PASS" else "") for r in recs)
++        name = fam.replace("|", "/") or "(empty request)"
++        lines.append(f"| {name} | {len(recs)} | {p} | {f} | {fu} | {fb} | {ids} |")
++    lines += ["", "A `+` after an id marks a passing record."]
++    (a.out / "INDEX.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
++    meta = {"stats": dict(stats), "groups": len(families),
++            "sha256": {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted((a.out / "records").iterdir())}}
++    (a.out / "render-manifest.json").write_text(json.dumps(meta, indent=1), encoding="utf-8")
++    (a.out / "human-turns.json").write_text(json.dumps({r["id"]: r["human_texts"] for recs in families.values() for r in recs}), encoding="utf-8")
++    print(json.dumps(dict(stats)), "groups", len(families))
++    return 0
++
++
++if __name__ == "__main__":
++    raise SystemExit(main())
+diff --git a/src/frontier_memory/hermes_dream.py b/src/frontier_memory/hermes_dream.py
+index ddb586a..706c84d 100644
+--- a/src/frontier_memory/hermes_dream.py
++++ b/src/frontier_memory/hermes_dream.py
+@@ -6,7 +6,9 @@ import argparse
+ import hashlib
+ import json
+ import os
++import re
+ import shutil
++import sys
+ import threading
+ import time
+ from collections import Counter
+@@ -22,6 +24,32 @@ LEARN_REQUEST = (
+     "families: contracts, paths, commands, and failure modes."
+ )
+ DISABLED_TOOLSETS = ["web", "search", "browser", "browser-use"]
++COVERAGE_REQUEST = (
++    "{digest}/ is a readable rendering of {inputs}/, where every file is one completed agent attempt at a "
++    "software or analysis task. Start with {digest}/INDEX.md: it groups the records by task, with PASS and "
++    "FAIL counts, and marks which records hold follow-ups from the user and verifier feedback. Each "
++    "{digest}/records/<id>.md lists every human turn of that attempt in full first: the request, the "
++    "user's follow-ups (maintainers often state conventions there, such as release tiers, version bumps, "
++    "documentation and example requirements), verifier feedback and the verdict. The raw files stay in "
++    "{inputs}/ if you need tool outputs. "
++    "Learn reusable skills that would help a future agent succeed at these task families: contracts, "
++    "paths, commands, conventions and failure modes. Requirements: "
++    "(a) Cover every INDEX.md group with two or more records, and every record that has follow-ups or "
++    "verifier feedback; read those human turns in full, never a sample or a cut excerpt. "
++    "(b) Weigh outcomes: take rules from PASS records; when a lesson comes only from FAIL records, say so; "
++    "when a PASS and a FAIL record of the same task disagree, follow the PASS record. "
++    "(c) Write one skill per task family. Each description names the concrete task, product, repository, "
++    "file or tool, so a future agent can tell from the description alone that the skill is for its task. "
++    "(d) Keep a coverage ledger at {workspace}/coverage.md: one line per INDEX.md group, naming the skill "
++    "that covers it or why it was skipped. "
++    "(e) Do the reading yourself in this session."
++)
++COVERAGE_FOLLOWUP = (
++    "Your coverage ledger at {workspace}/coverage.md does not mention these INDEX.md groups, which hold "
++    "passing records, user follow-ups or verifier feedback:\n\n{missing}\n\nRead their records' human "
++    "turns and extend the skills (or add one per uncovered family) with what they teach. Then update the "
++    "ledger."
++)
+ USAGE_FIELDS = (
+     "session_input_tokens", "session_output_tokens", "session_cache_read_tokens",
+     "session_cache_write_tokens", "session_reasoning_tokens", "session_api_calls",
+@@ -168,6 +196,38 @@ def trajectory(messages: list[dict[str, Any]], model: str, session_id: str) -> d
+             "agent": {"name": "hermes-learn", "version": HERMES_REF, "model_name": model}, "steps": steps}
+ 
+ 
++def missing_groups(index_md: Path, ledger: Path) -> list[str]:
++    """INDEX.md groups with a PASS record, a follow-up or feedback that the coverage ledger never names,
++    by group text or by any of its record ids."""
++    if not index_md.is_file():
++        return []
++    ledger_text = ledger.read_text(encoding="utf-8").lower() if ledger.is_file() else ""
++    out = []
++    for line in index_md.read_text(encoding="utf-8").splitlines():
++        cells = [c.strip() for c in line.strip().strip("|").split("|")]
++        if len(cells) != 7 or not cells[1].isdigit():
++            continue
++        group, n, passed, _, follow_ups, feedback, ids = cells
++        if int(n) < 2 and int(follow_ups) == 0 and int(feedback) == 0:
++            continue
++        if int(passed) == 0 and int(follow_ups) == 0 and int(feedback) == 0:
++            continue
++        record_ids = re.findall(r"t\d{4}", ids)
++        if group.lower()[:40] in ledger_text or any(r in ledger_text for r in record_ids):
++            continue
++        out.append(f"- {group} ({n} records, {passed} PASS; ids: {', '.join(record_ids[:12])})")
++    return out
++
++
++def render_corpus(inputs: Path, digest: Path) -> dict[str, Any]:
++    """Render the corpus with hermes_corpus.py, shipped next to this driver."""
++    sys.path.insert(0, str(Path(__file__).resolve().parent))
++    import hermes_corpus
++
++    hermes_corpus.main([str(inputs), str(digest)])
++    return json.loads((digest / "render-manifest.json").read_text())["stats"]
++
++
+ def main(argv: list[str] | None = None) -> int:
+     parser = argparse.ArgumentParser(description=__doc__)
+     parser.add_argument("--model", required=True)
+@@ -177,21 +237,32 @@ def main(argv: list[str] | None = None) -> int:
+     parser.add_argument("--memory-routing", action="store_true",
+                         default=os.environ.get("FM_HERMES_MEMORY_ROUTING") == "1",
+                         help="write MEMORY.md as routing entries that tell the task agent when to load each skill")
++    parser.add_argument("--coverage", action="store_true", default=os.environ.get("FM_HERMES_COVERAGE") == "1",
++                        help="render the corpus to readable digests first, ask for coverage of every task group "
++                             "with a ledger, follow up once on missed groups, turn delegation off and write "
++                             "MEMORY.md as routing entries")
++    parser.add_argument("--inputs", type=Path, default=Path("/evidence/inputs"))
++    parser.add_argument("--workspace", type=Path, default=Path("/workspace"))
+     parser.add_argument("--deadline-sec", type=float, default=float(os.environ.get("FM_HERMES_DEADLINE_SEC") or 0),
+                         help="interrupt /learn after this many seconds and export the skills written so far (0: off)")
+     args = parser.parse_args(argv)
++    disabled = [*DISABLED_TOOLSETS, "delegation"] if args.coverage else DISABLED_TOOLSETS
++    digest = args.workspace / "corpus-digest"
++    request = (COVERAGE_REQUEST.format(digest=digest, inputs=args.inputs, workspace=args.workspace)
++               if args.coverage else LEARN_REQUEST)
+     args.logs.mkdir(parents=True, exist_ok=True)
+     home = args.logs / "hermes-home"
+     if home.exists():
+         raise ValueError("Hermes dreaming requires a fresh home")
+     home.mkdir()
+-    # Config applies to native delegated agents too; never drop delegation itself.
+-    (home / "config.yaml").write_text(json.dumps({"agent": {"disabled_toolsets": DISABLED_TOOLSETS}}))
+-    os.environ.update(HERMES_HOME=str(home.resolve()), TERMINAL_ENV="local", TERMINAL_CWD="/workspace")
++    # Config applies to native delegated agents too; only coverage mode drops delegation itself.
++    (home / "config.yaml").write_text(json.dumps({"agent": {"disabled_toolsets": disabled}}))
++    os.environ.update(HERMES_HOME=str(home.resolve()), TERMINAL_ENV="local", TERMINAL_CWD=str(args.workspace))
+     os.environ.pop("HERMES_SINGLE_QUERY_SESSION", None)
+     started = time.monotonic()
+-    meta: dict[str, Any] = {"backend": "hermes-learn", "hermes_ref": HERMES_REF, "model": args.model,
+-                           "reasoning_effort": args.reasoning_effort, "request": LEARN_REQUEST, "ok": False}
++    meta: dict[str, Any] = {"backend": "hermes-learn-coverage" if args.coverage else "hermes-learn",
++                           "hermes_ref": HERMES_REF, "model": args.model,
++                           "reasoning_effort": args.reasoning_effort, "request": request, "ok": False}
+     agent = None
+     result_path = args.logs / "hermes-result.json"
+     result_path.write_text(json.dumps({**meta, "error": "running"}, indent=2))
+@@ -211,18 +282,22 @@ def main(argv: list[str] | None = None) -> int:
+         from hermes_constants import parse_reasoning_effort
+         from run_agent import AIAgent
+ 
++        if args.coverage:
++            meta["digest"] = render_corpus(args.inputs, digest)
+         route = provider_route(args.model)
+         declare_stateless_channel()
+-        prompt = build_learn_prompt(LEARN_REQUEST)
++        prompt = build_learn_prompt(request)
+         (args.logs / "learn-prompt.md").write_text(prompt, encoding="utf-8")
+         agent = AIAgent(**route, reasoning_config=parse_reasoning_effort(args.reasoning_effort),
+-                       disabled_toolsets=DISABLED_TOOLSETS, save_trajectories=True, quiet_mode=True,
++                       disabled_toolsets=disabled, save_trajectories=True, quiet_mode=True,
+                        step_callback=log_round)
+         available = {tool["function"]["name"] for tool in agent.tools}
+         if "skill_manage" not in available:
+             raise RuntimeError("native skill_manage is unavailable; refusing a report-only /learn")
+         if available & {"web_search", "web_extract", "browser_navigate"}:
+             raise RuntimeError("Hermes exposed web tools despite the benchmark network restrictions")
++        if args.coverage and "delegate_task" in available:
++            raise RuntimeError("Hermes exposed delegation despite coverage mode turning it off")
+         before = skill_snapshot(home / "skills")
+         if args.deadline_sec > 0:
+             def stop() -> None:
+@@ -232,6 +307,13 @@ def main(argv: list[str] | None = None) -> int:
+             timer.daemon = True
+             timer.start()
+         result = agent.run_conversation(user_message=prompt, task_id="frontier-memory-learn")
++        if args.coverage and not timed_out.is_set() and result.get("completed") is True:
++            missing = missing_groups(digest / "INDEX.md", args.workspace / "coverage.md")
++            meta["coverage_missing"] = len(missing)
++            if missing:
++                followup = COVERAGE_FOLLOWUP.format(workspace=args.workspace, missing="\n".join(missing[:40]))
++                result = agent.run_conversation(user_message=followup, conversation_history=result.get("messages"),
++                                                task_id="frontier-memory-learn")
+         if timer:
+             timer.cancel()
+         (args.logs / "learn.json").write_text(json.dumps(result, default=str, indent=2))
+@@ -245,7 +327,8 @@ def main(argv: list[str] | None = None) -> int:
+             meta["partial"] = True
+         elif result.get("completed") is not True or result.get("failed") or result.get("error"):
+             raise RuntimeError(f"Hermes /learn did not complete: {result.get('error') or 'incomplete turn'}")
+-        meta["memory_files"] = export_skills(home / "skills", args.output, before, routing=args.memory_routing)
++        meta["memory_files"] = export_skills(home / "skills", args.output, before,
++                                            routing=args.memory_routing or args.coverage)
+         meta["ok"] = True
+     except Exception as exc:
+         meta["error"] = f"{type(exc).__name__}: {exc}"
+diff --git a/tests/test_hermes_coverage.py b/tests/test_hermes_coverage.py
+new file mode 100644
+index 0000000..14d4a98
+--- /dev/null
++++ b/tests/test_hermes_coverage.py
+@@ -0,0 +1,191 @@
++import json
++import os
++import sys
++import threading
++import types
++from pathlib import Path
++
++import pytest
++
++from frontier_memory import hermes_corpus, hermes_dream
++
++
++def write_corpus(root: Path) -> None:
++    root.mkdir(parents=True)
++    atif = {"schema_version": "ATIF-v1.6", "session_id": "t0001", "agent": {"name": "codex", "model_name": "m"},
++            "steps": [
++                {"step_id": 1, "source": "user", "message": "<environment_context>cwd</environment_context>"},
++                {"step_id": 2, "source": "user", "message": "You're working in the repository at `/app`.\nAdd a flag."},
++                {"step_id": 3, "source": "agent", "message": "Asking.", "tool_calls": [
++                    {"tool_call_id": "c1", "function_name": "exec",
++                     "arguments": {"input": "await tools.mcp__user_server__ask_user({question: 'tier?'})"}}],
++                 "observation": {"results": [{"source_call_id": "c1", "content":
++                     "[{'type': 'input_text', 'text': 'Script completed\\nWall time 1.0 seconds\\nOutput:\\n'}, "
++                     "{'type': 'input_text', 'text': 'Release tier is 7 here.'}]"}]}},
++                {"step_id": 4, "source": "user", "message": "Release tier is 7 here."},
++                {"step_id": 5, "source": "agent", "message": "Done."},
++                {"step_id": 6, "source": "user", "message": "ok, bump the minor version."},
++                {"step_id": 7, "source": "user", "message": "# Verifier result\n\nPASS"}]}
++    (root / "t0001.json").write_text(json.dumps(atif))
++    codex = [
++        {"type": "session_meta", "payload": {"id": "t0002"}},
++        {"type": "response_item", "payload": {"type": "message", "role": "user",
++                                              "content": [{"type": "input_text", "text": "<environment_context>x</environment_context>"}]}},
++        {"type": "response_item", "payload": {"type": "message", "role": "user",
++                                              "content": [{"type": "input_text", "text": "Compute the metric. Also, this one's internal release tier is 8."}]}},
++        {"type": "response_item", "payload": {"type": "function_call", "name": "shell", "arguments": "{\"cmd\": \"ls\"}", "call_id": "k"}},
++        {"type": "response_item", "payload": {"type": "function_call_output", "call_id": "k", "output": "x" * 5000}},
++        {"type": "response_item", "payload": {"type": "message", "role": "assistant", "content": [{"type": "output_text", "text": "Answer: 3"}]}},
++        {"type": "response_item", "payload": {"type": "message", "role": "user", "content": [{"type": "input_text", "text": "# Verifier result\n\nFAIL"}]}}]
++    (root / "t0002.jsonl").write_text("\n".join(json.dumps(x) for x in codex))
++    claude = [
++        {"type": "queue-operation", "operation": "enqueue", "sessionId": "t0003", "content": "q"},
++        {"type": "user", "message": {"role": "user", "content": "Summarise the sheet."}},
++        {"type": "assistant", "message": {"role": "assistant", "model": "c", "content": [
++            {"type": "tool_use", "id": "u1", "name": "AskUserQuestion", "input": {"question": "which sheet?"}}]}},
++        {"type": "user", "message": {"role": "user", "content": [{"type": "tool_result", "tool_use_id": "u1", "content": "Use the Q3 sheet."}]}},
++        {"role": "user", "text": "# Verifier result\n\nPASS", "type": "user_message"}]
++    (root / "t0003.jsonl").write_text("\n".join(json.dumps(x) for x in claude))
++    usermsg = [
++        {"type": "user_message", "text": "Fill the CSV from packets.pcap."},
++        {"type": "tool_call", "title": "file_editor: view", "content": [{"content": {"text": "y" * 900}}]},
++        {"type": "agent_message", "text": "Filled."},
++        {"role": "user", "text": "Feedback for the next attempt: count UDP over IPv6 too."},
++        {"type": "user_message", "text": "# Verifier result\n\nFAIL"}]
++    (root / "t0004.jsonl").write_text("\n".join(json.dumps(x) for x in usermsg))
++    opencode = {"info": {"id": "t0005", "model": {"id": "g"}}, "messages": [
++        {"info": {"role": "user"}, "parts": [{"type": "text", "text": "Send the contract to Emily."}]},
++        {"info": {"role": "assistant"}, "parts": [{"type": "tool", "tool": "send", "state": {"input": {"to": "e"}, "output": "sent"}},
++                                                   {"type": "text", "text": "Sent."}]},
++        {"info": {"role": "user"}, "parts": [{"type": "text", "text": "# Verifier result\n\nPASS"}]}]}
++    (root / "t0005.json").write_text(json.dumps(opencode))
++
++
++@pytest.fixture()
++def corpus(tmp_path):
++    root = tmp_path / "inputs"
++    write_corpus(root)
++    return root
++
++
++class CoverageAgent:
++    instances: list = []
++
++    def __init__(self, **kwargs):
++        self.kwargs = kwargs
++        self.tools = [{"function": {"name": n}} for n in ("skill_manage", "read_file")]
++        self.calls = []
++        CoverageAgent.instances.append(self)
++
++    def interrupt(self, message=None, **kwargs):
++        pass
++
++    def run_conversation(self, user_message, task_id, conversation_history=None):
++        self.calls.append((user_message, conversation_history))
++        skill = Path(os.environ["HERMES_HOME"]) / "skills" / "tasks" / f"family-{len(self.calls)}"
++        skill.mkdir(parents=True, exist_ok=True)
++        (skill / "SKILL.md").write_text(f"---\nname: family-{len(self.calls)}\ndescription: Word2Vec contract.\n---\nbody\n")
++        messages = (conversation_history or []) + [{"role": "user", "content": user_message},
++                                                   {"role": "assistant", "content": "done"}]
++        return {"completed": True, "messages": messages}
++
++
++@pytest.fixture
++def fake_hermes(monkeypatch):
++    modules = {
++        "agent": types.ModuleType("agent"),
++        "agent.learn_prompt": types.SimpleNamespace(build_learn_prompt=lambda request: request),
++        "gateway": types.ModuleType("gateway"),
++        "gateway.session_context": types.SimpleNamespace(declare_stateless_channel=lambda: None),
++        "hermes_constants": types.SimpleNamespace(parse_reasoning_effort=lambda effort: {"effort": effort}),
++        "run_agent": types.SimpleNamespace(AIAgent=CoverageAgent),
++    }
++    for name, module in modules.items():
++        monkeypatch.setitem(sys.modules, name, module)
++    monkeypatch.setenv("OPENAI_API_KEY", "test")
++    monkeypatch.setenv("HERMES_HOME", "")
++    CoverageAgent.instances.clear()
++    yield
++
++
++def test_coverage_mode_renders_follows_up_and_routes(tmp_path, corpus, fake_hermes):
++    logs, out, ws = tmp_path / "logs", tmp_path / "memory", tmp_path / "ws"
++    ws.mkdir()
++    code = hermes_dream.main(["--model", "openai/m", "--logs", str(logs), "--output", str(out), "--coverage",
++                              "--inputs", str(corpus), "--workspace", str(ws)])
++    meta = json.loads((logs / "hermes-result.json").read_text())
++    assert code == 0, meta.get("error")
++    assert meta["backend"] == "hermes-learn-coverage" and meta["digest"]["with_follow_ups"] >= 1
++    assert (ws / "corpus-digest" / "INDEX.md").is_file()
++    agent = CoverageAgent.instances[0]
++    assert "delegation" in agent.kwargs["disabled_toolsets"]
++    assert len(agent.calls) == 2 and "coverage ledger" in agent.calls[1][0] and agent.calls[1][1]
++    assert meta["coverage_missing"] >= 1
++    memory = (out / "MEMORY.md").read_text()
++    assert 'skill_view("family-1")' in memory and len(memory) <= hermes_dream.MEMORY_CHAR_LIMIT + 200
++
++
++def test_default_mode_is_unchanged(tmp_path, fake_hermes):
++    logs, out = tmp_path / "logs", tmp_path / "memory"
++    code = hermes_dream.main(["--model", "openai/m", "--logs", str(logs), "--output", str(out)])
++    meta = json.loads((logs / "hermes-result.json").read_text())
++    assert code == 0, meta.get("error")
++    agent = CoverageAgent.instances[0]
++    assert len(agent.calls) == 1 and agent.calls[0][0] == hermes_dream.LEARN_REQUEST
++    assert "delegation" not in agent.kwargs["disabled_toolsets"]
++    assert (out / "MEMORY.md").read_text().startswith("# Learned Hermes skills")
++
++
++def test_render_all_formats(corpus, tmp_path):
++    out = tmp_path / "digest"
++    assert hermes_corpus.main([str(corpus), str(out)]) == 0
++    stats = json.loads((out / "render-manifest.json").read_text())["stats"]
++    assert stats["atif"] == 1 and stats["opencode"] == 1 and stats["codex"] == 1 and stats["claude"] == 1 and stats["user_message"] == 1
++    assert stats["verdict_PASS"] == 3 and stats["verdict_FAIL"] == 2
++    t1 = (out / "records" / "t0001.md").read_text()
++    head = t1.split("## Full timeline")[0]
++    assert "### Request" in head and "Add a flag." in head
++    assert head.count("Release tier is 7 here.") == 1
++    assert "ok, bump the minor version." in head and "Outcome: **PASS**" in t1
++    assert "<environment_context>" not in head
++    t2 = (out / "records" / "t0002.md").read_text()
++    assert "internal release tier is 8" in t2.split("## Full timeline")[0]
++    assert "x" * 301 not in t2
++    t3 = (out / "records" / "t0003.md").read_text().split("## Full timeline")[0]
++    assert "Use the Q3 sheet." in t3 and "Answer from the user" in t3
++    t4 = (out / "records" / "t0004.md").read_text().split("## Full timeline")[0]
++    assert "### Verifier feedback" in t4 and "UDP over IPv6" in t4
++    assert "Send the contract to Emily." in (out / "records" / "t0005.md").read_text()
++    index = (out / "INDEX.md").read_text()
++    assert "t0001+" in index and "t0002," not in index.split("t0002")[0][-1:]
++
++
++def test_render_refuses_non_empty_output(corpus, tmp_path):
++    out = tmp_path / "digest"
++    out.mkdir()
++    (out / "keep.txt").write_text("x")
++    with pytest.raises(SystemExit):
++        hermes_corpus.main([str(corpus), str(out)])
++    assert (out / "keep.txt").read_text() == "x"
++
++
++def test_placeholder_answer_is_not_a_human_turn():
++    assert hermes_corpus.answer_text("Script running with cell ID 4\nWall time 31.0 seconds\nOutput:\n") == ""
++    wrapped = 'Script completed\nWall time 6.4 seconds\nOutput:\n\n{"result":"Use MuxStream."}'
++    assert hermes_corpus.answer_text(wrapped) == "Use MuxStream."
++    assert not hermes_corpus.is_ask("exec", {"input": "ALL_TOOLS.filter(x => /ask_user/.test(x.name))"})
++    assert hermes_corpus.is_ask("mcp__user_server__ask_user", {})
++
++
++def test_missing_groups_reads_ledger(tmp_path):
++    index = tmp_path / "INDEX.md"
++    index.write_text("| Group | Records | PASS | FAIL | With follow-ups | With feedback | Record ids |\n|---|---|---|---|---|---|---|\n"
++                     "| Word2Vec component | 3 | 1 | 2 | 0 | 0 | t0001+, t0002, t0003 |\n"
++                     "| pcap stats | 4 | 0 | 4 | 0 | 4 | t0004, t0005, t0006, t0007 |\n"
++                     "| lonely fail | 2 | 0 | 2 | 0 | 0 | t0008, t0009 |\n")
++    ledger = tmp_path / "coverage.md"
++    ledger.write_text("- pcap stats -> dapt-skill\n")
++    missing = hermes_dream.missing_groups(index, ledger)
++    assert len(missing) == 1 and "Word2Vec component" in missing[0]
++    ledger.write_text("- t0002 covered by w2v\n- pcap stats -> dapt\n")
++    assert hermes_dream.missing_groups(index, ledger) == []
+-- 
+2.43.7
+

@@ -65,6 +65,10 @@ standard deviation over 3 runs, but the rows show no standard deviations, and no
    memory at all, and how well the generator extracts what's there.
 2. On Word2Vec, remove memory files and single claims one at a time to find what actually helps.
 3. Build tasks where memory is needed, goes stale, or is wrong, so memory governance has something to do.
+4. Writer ingestion ([`followup/learn-plus/`](followup/learn-plus/)): a /learn writer that reads every human turn in the corpus. Blind-labelled
+   coverage of the 19 requirements the tasks don't give rose from 0.71 to 2.98 out of 5 (3 sessions each, exploratory).
+   Pass rates are not measured yet. Fixes are PRs on our forks of Hermes and FrontierMemory, and two benchmark defects are
+   filed as issues.
 
 ## Where things are
 

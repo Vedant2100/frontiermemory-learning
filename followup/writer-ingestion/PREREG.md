@@ -1,6 +1,6 @@
 # Follow-up: where does the memory writer lose knowledge? (pre-registration, draft 2)
 
-Status: DRAFT, not yet frozen. Nothing in this folder has run, and nothing is scheduled: no GPUs are available now, and no session is queued until the owner says so. It is frozen when the owner approves. After that, every change goes in the amendments log at the end, dated, before the data it affects. Draft 1 (commit 1bc21f8) was revised after an independent methods review; section 12 lists what changed.
+Status: DRAFT, not yet frozen. This design has not run. An exploratory variant has; see the amendments log. It is frozen when the owner approves. After that, every change goes in the amendments log at the end, dated, before the data it affects. Draft 1 (commit 1bc21f8) was revised after an independent methods review; section 12 lists what changed.
 
 ## 1. What this is, and what it is not
 
@@ -249,4 +249,4 @@ Only if stage 1 finds a gain in G_c, and under its own amendment. The plan for t
 
 | Date | Change | Before which data |
 |---|---|---|
-| | | |
+| 2026-12-06 | This draft was never frozen and has not been run. An exploratory variant ran instead (`followup/learn-plus/`). Its condition B changes the input format, the prompt, delegation and MEMORY.md together, not the format alone. It ran 3 sessions per condition instead of 5, with one labeller per notes set and no condition guesses. Its exposure check matches whole passages, not facts one by one. It has no secondary set and no Holm correction. Its results are exploratory and do not test H1 as written here. | All learn-plus sessions (Dec 5–6) |
