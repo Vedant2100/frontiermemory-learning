@@ -62,4 +62,4 @@ MEMORY.md is in every task-agent system prompt, but the driver fills it with bar
 
 After `uv sync --all-extras --all-groups`, the full suite passes (135 tests).
 
-Write-up and evidence: https://github.com/Vedant2100/frontiermemory-learning/tree/learn-plus-writeup/followup/learn-plus
+Write-up and evidence: https://github.com/Vedant2100/frontiermemory-learning/tree/main/followup/learn-plus

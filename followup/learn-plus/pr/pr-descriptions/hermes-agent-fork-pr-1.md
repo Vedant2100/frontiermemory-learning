@@ -1,6 +1,6 @@
 Local-endpoint delegation and /learn guidance for agent transcripts
 
-Two changes from our FrontierMemory study, where Hermes `/learn` wrote skills from a corpus of 750 agent transcripts using a local Qwen 27B model on Ollama. Each commit can be reviewed on its own. Write-up and evidence: https://github.com/Vedant2100/frontiermemory-learning/tree/learn-plus-writeup/followup/learn-plus
+Two changes from our FrontierMemory study, where Hermes `/learn` wrote skills from a corpus of 750 agent transcripts using a local Qwen 27B model on Ollama. Each commit can be reviewed on its own. Write-up and evidence: https://github.com/Vedant2100/frontiermemory-learning/tree/main/followup/learn-plus
 
 ## Background: what our FrontierMemory audit found
 
