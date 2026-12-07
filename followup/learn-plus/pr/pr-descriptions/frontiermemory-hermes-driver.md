@@ -1,6 +1,6 @@
 hermes /learn driver: opt-in coverage mode for the memory writer, plus timed-out session output and MEMORY.md routing
 
-Four commits to the Hermes `/learn` driver, built on `6508416`. The main one is an opt-in coverage mode for the memory writer. Our FrontierMemory audit found the stock writer reads little of the corpus, and in blind labelling this mode raised coverage of the requirements tasks don't state from 0.71 to 2.98 out of 5. For upstream this splits into three stacked PRs: `fix/hermes-learn-robustness`, `feat/hermes-memory-routing` and `feat/hermes-learn-coverage`.
+Five commits to the Hermes `/learn` driver, built on `6508416`. The main one is an opt-in coverage mode for the memory writer. Our FrontierMemory audit found the stock writer reads little of the corpus, and in blind labelling this mode raised coverage of the requirements tasks don't state from 0.71 to 2.98 out of 5. For upstream this splits into three stacked PRs: `fix/hermes-learn-robustness`, `feat/hermes-memory-routing` and `feat/hermes-learn-coverage`.
 
 ## Why the stock writer misses most of the corpus
 
@@ -10,7 +10,7 @@ We ran FrontierMemory with 15 tasks × 10 conditions × 3 attempts, using a loca
 - 19 of the 57 distinct missed requirements needed information the task didn't give. For 18 of them, the corpus held at least part of it, mostly in late turns where the person who set the task answered questions or asked for changes, or where the verifier gave feedback.
 - Across three `/learn` runs, only 1 to 6 of the 19 reached the notes. The writer wrote its own parsers. These kept only the first user message, failed on two of the five log formats, and cut each record to 150 to 500 characters.
 
-## Commit 4: coverage mode (`--coverage`)
+## Commit 5: coverage mode (`--coverage`)
 
 - `hermes_corpus.py`, shipped next to the driver, renders each record to Markdown. The digest has every human turn in full (the request, follow-ups, answers to the agent's questions, verifier feedback, verdict), then the agent's final message and a capped timeline. It reads all five container formats in the v1.1 corpus and groups records by task in `INDEX.md` with PASS and FAIL counts. It does not change the raw files.
 - The `/learn` request points the writer at the digest and asks it to:
@@ -20,9 +20,13 @@ We ran FrontierMemory with 15 tasks × 10 conditions × 3 attempts, using a loca
   - keep a coverage ledger
 - After the first turn, one follow-up turn names any groups the ledger misses.
 - Delegation is off, because subagents queue on a one-slot local server.
-- MEMORY.md is written as routing entries (commit 3).
+- MEMORY.md is written as routing entries (commits 2 to 4).
 
 The Harbor agent gets a `coverage` option, which passes `--coverage` and uploads `hermes_corpus.py`. Without the option, the driver behaves exactly as before.
+
+### End-to-end run
+
+We ran this driver once with `--coverage` against the real model on the same hardware. It finished in 1 hour and wrote 16 skills. Its ledger missed no task groups, so no follow-up turn was needed, and the notes pass `frontier-memory check-memory`. The run found one bug, fixed in commit 4: with 16 skills, the routing index came to 3,663 characters, because each description kept at least 80 characters. With the fix, the same skills give a 1,769-character index.
 
 ### Measurement
 
@@ -86,9 +90,9 @@ The requirement brief and the passage key quote the gated corpus, so they aren't
 
 Without this, a session that hits the harness limit leaves logs and no skills. One of our writer sessions did that after 127 first-byte timeouts.
 
-## Commits 2 and 3: optional MEMORY.md routing (`--memory-routing`)
+## Commits 2 to 4: optional MEMORY.md routing (`--memory-routing`)
 
-MEMORY.md is in every task-agent system prompt, but the driver fills it with bare skill links. With the flag, it holds one entry per skill: ``Learned skill `name` (skills/path/SKILL.md): <description>. Before starting a matching task, load it with skill_view("name").`` The entries fit the 2,200-character memory budget. In the audit, when notes fully covered a check, agents met it in 42 of 42 cases when they opened the note and 20 of 41 when they opened none. That comparison is observational. The flag is off by default, so the official arm stays comparable with earlier submissions.
+MEMORY.md is in every task-agent system prompt, but the driver fills it with bare skill links. With the flag, it holds one entry per skill: ``Learned skill `name` (skills/path/SKILL.md): <description>. Before starting a matching task, load it with skill_view("name").`` The index always fits Hermes's 2,200-character memory budget. Descriptions shrink first, then entries switch to a compact `skill_view("name") before a task like: <description>` form, then to names only. In the audit, when notes fully covered a check, agents met it in 42 of 42 cases when they opened the note and 20 of 41 when they opened none. That comparison is observational. The flag is off by default, so the official arm stays comparable with earlier submissions.
 
 ## Tests
 
@@ -100,7 +104,8 @@ MEMORY.md is in every task-agent system prompt, but the driver fills it with bar
   - the coverage run: render, follow-up turn, delegation off, routing
   - that the default mode is unchanged
 
-After `uv sync --all-extras --all-groups`, the full suite passes (135 tests).
+After `uv sync --all-extras --all-groups`, the full suite passes (141 tests). That includes a budget test for 1 to 400 skills.
 
 Write-up and evidence: https://github.com/Vedant2100/frontiermemory-learning/tree/main/followup/learn-plus
+
 

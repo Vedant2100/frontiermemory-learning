@@ -1,7 +1,7 @@
 Title: hermes /learn driver: optional MEMORY.md routing to learned skills
 Branch: Vedant2100/frontiermemory feat/hermes-memory-routing (stacked on fix/hermes-learn-robustness)
 
-Two commits to `src/frontier_memory/hermes_dream.py`. This depends on the robustness PR, and its diff is the two commits above that one.
+Three commits to `src/frontier_memory/hermes_dream.py`. This depends on the robustness PR, and its diff is the two commits above that one.
 
 ## Problem
 
@@ -11,10 +11,10 @@ In our audit of FrontierMemory (15 tasks × 10 conditions × 3 attempts, local Q
 
 ## Changes
 
-With `--memory-routing` (or `FM_HERMES_MEMORY_ROUTING=1`), `routing_index` writes one entry per skill: ``Learned skill `name` (skills/path/SKILL.md): <description>. Before starting a matching task, load it with skill_view("name").`` Entries are joined with Hermes's `§` memory delimiter, and descriptions are shortened so the index fits the 2,200-character default memory budget. In three of our sessions with 9 to 21 skills, the index came to 2,188 to 2,196 characters.
+With `--memory-routing` (or `FM_HERMES_MEMORY_ROUTING=1`), `routing_index` writes one entry per skill: ``Learned skill `name` (skills/path/SKILL.md): <description>. Before starting a matching task, load it with skill_view("name").`` Entries are joined with Hermes's `§` memory delimiter, and the index always fits Hermes's 2,200-character default memory budget. Descriptions shrink first, then entries switch to a compact `skill_view("name") before a task like: <description>` form, then to names only. A real coverage-mode session wrote 16 skills. Before the third commit its index came to 3,663 characters; with it, 1,769.
 
 The flag is off by default, and without it MEMORY.md is written exactly as before. Routing changes what the task agent sees, so leaving it off keeps the official benchmark arm comparable with earlier submissions.
 
 ## Tests
 
-One new test: the routing index has one `skill_view` entry per skill and stays within budget. After `uv sync --all-extras --all-groups`, the full suite passes (129 tests).
+New tests check that the routing index has one `skill_view` entry per skill and stays within the budget for 1 to 400 skills. After `uv sync --all-extras --all-groups`, the full suite passes (135 tests).

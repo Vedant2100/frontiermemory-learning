@@ -88,8 +88,8 @@ Open on our forks:
 | NousResearch/hermes-agent | `delegation-local-endpoints-serial`: a batch whose routes are all local endpoints runs one child at a time unless `delegation.max_concurrent_children` is set | 2 | 5 new; 251 delegation and subagent tests pass in Hermes's own test environment; `scripts/check` passes |
 | NousResearch/hermes-agent | `learn-transcript-guidance`: `/learn` guidance for agent transcripts (read every human turn, check each file's schema, weight by outcome, cover every task group, keep a coverage ledger) | 1 | 1 new; 26 `/learn` tests pass; `scripts/check` passes |
 | letta-ai/frontiermemory | `driver-round-log-deadline-base-url`: log each tool round as it finishes, optional deadline with partial export, `FM_HERMES_BASE_URL` | 3, 5 | new `tests/test_hermes_dream.py`; full suite 128 pass |
-| letta-ai/frontiermemory | `driver-memory-routing`: with the opt-in `--memory-routing` flag, MEMORY.md lists routing entries within the 2,200-character budget; off by default | 4 | 1 new; full suite 129 pass |
-| letta-ai/frontiermemory | `driver-coverage-mode`: condition B itself as an opt-in `--coverage` mode in the driver (corpus rendering, coverage request and ledger, one follow-up turn, delegation off, routing on); default unchanged | 1, 2, 4 | new `tests/test_hermes_coverage.py`; full suite 135 pass |
+| letta-ai/frontiermemory | `driver-memory-routing`: with the opt-in `--memory-routing` flag, MEMORY.md lists routing entries within the 2,200-character budget for any number of skills; off by default | 4 | budget tests for 1 to 400 skills; full suite 135 pass |
+| letta-ai/frontiermemory | `driver-coverage-mode`: condition B itself as an opt-in `--coverage` mode in the driver (corpus rendering, coverage request and ledger, one follow-up turn, delegation off, routing on); default unchanged; one real end-to-end session passed and exposed the index-size bug, now fixed | 1, 2, 4 | new `tests/test_hermes_coverage.py`; full suite 141 pass |
 
 Open hermes-agent PR #110946 already deals with skill description length, so these patches leave it alone.
 

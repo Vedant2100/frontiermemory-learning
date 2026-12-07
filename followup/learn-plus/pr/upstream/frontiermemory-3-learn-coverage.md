@@ -88,4 +88,8 @@ The requirement brief and the passage key quote the gated corpus, so they aren't
 - the coverage run: render, follow-up turn, delegation off, routing
 - that the default mode is unchanged
 
-After `uv sync --all-extras --all-groups`, the full suite passes (135 tests).
+After `uv sync --all-extras --all-groups`, the full suite passes (141 tests).
+
+## End-to-end run
+
+We ran this driver once with `--coverage` against the real model on the same hardware. It finished in 1 hour and wrote 16 skills. Its ledger missed no task groups, so no follow-up turn was needed, and the notes pass `frontier-memory check-memory`. The run found the routing-index size bug that the routing PR's third commit fixes.
