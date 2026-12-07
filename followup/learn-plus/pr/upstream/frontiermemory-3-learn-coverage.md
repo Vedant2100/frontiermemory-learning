@@ -38,6 +38,46 @@ We ran 3 stock and 3 coverage-mode writer sessions, interleaved, on the same 2×
 
 The difference is 2.27 (bootstrap 95% interval 1.28 to 3.26, one-sided permutation p = 0.05, the floor for 3 sessions per condition). These scores measure what the notes contain. We haven't yet measured whether task agents pass more tasks with them. The labellers flagged the coverage-mode notes on one requirement (awilix) in all three sessions, because the notes leave version bumps to the maintainer.
 
+## Reproducing the measurement
+
+The measured sessions used the standalone driver this PR's coverage mode was ported from: `followup/learn-plus/hermes_learn_plus.py` in https://github.com/Vedant2100/frontiermemory-learning, against `run_original.py` for the stock writer. The port keeps the rendering, the request, the ledger follow-up and delegation off. Two things differ:
+
+- MEMORY.md uses this driver's routing format.
+- The deadline uses a timer, not a worker thread.
+
+Neither affects the notes score, which reads only the skill files.
+
+**Setup, the same for both conditions:**
+
+- Corpus: FrontierMemory v1.1 (`frontier-memory fetch-corpus`, gated), all 750 files, mounted read-only at `/evidence/inputs`.
+- Hermes: `d923a5eb` (the driver's pin), Python 3.14.
+- Model: `qwen3.8:27b-mtp-q4_K_M` on Ollama, with `OLLAMA_CONTEXT_LENGTH=262144`, `OLLAMA_NUM_PARALLEL=1` and `OLLAMA_MAX_LOADED_MODELS=1`, on 2× RTX 3090. Reasoning effort is `max`.
+- Environment:
+  - `OPENAI_API_KEY=local-placeholder`
+  - `FM_HERMES_BASE_URL=http://127.0.0.1:<port>/v1`
+  - `HERMES_CODEX_TTFB_TIMEOUT_SECONDS=900`
+  - `HERMES_CODEX_EVENT_STALE_TIMEOUT_SECONDS=900`
+  - `HERMES_API_CALL_STALE_TIMEOUT=1800`
+- Time limit: 6 hours per session. Coverage mode also gets `--deadline-sec 21000`.
+- Sessions: 3 per condition, interleaved stock, coverage, stock, and so on. The job script is `followup/learn-plus/bcc/writer-session.sbatch`.
+
+**Run** one of these per session:
+
+```
+python hermes_dream.py --model openai/qwen3.8:27b-mtp-q4_K_M --reasoning-effort max --logs <logs> --output <memory>
+python hermes_dream.py --model openai/qwen3.8:27b-mtp-q4_K_M --reasoning-effort max --logs <logs> --output <memory> \
+  --coverage --inputs /evidence/inputs --workspace /workspace --deadline-sec 21000
+```
+
+**Score:**
+
+- `score_notes.py packet` scrubs and anonymises each `<memory>` folder.
+- A labeller who sees one packet and the requirement brief marks each of the 19 requirements yes, partial or no.
+- `score_notes.py aggregate` gives the coverage score per session, the condition means, the permutation p and the bootstrap interval.
+- `exposure.py` checks which key passages appear in `<logs>/rounds.jsonl`.
+
+The requirement brief and the passage key quote the gated corpus, so they aren't public. We'll send them to anyone with corpus access.
+
 ## Tests
 
 `tests/test_hermes_coverage.py` uses a synthetic five-format corpus and checks:

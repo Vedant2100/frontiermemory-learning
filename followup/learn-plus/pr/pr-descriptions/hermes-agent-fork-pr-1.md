@@ -43,6 +43,16 @@ The delegation and subagent tests pass with these included (251 tests).
 
 This doesn't detect a server that is local but configured for parallel requests. Users with one can set `delegation.max_concurrent_children`.
 
+## Reproducing the stall
+
+We saw the stall in our own `/learn` runs, which reviewers can't rerun without a gated corpus. We have not run the manual check below ourselves.
+
+1. Start Ollama with `OLLAMA_NUM_PARALLEL=1` and any chat model, and point Hermes at it (`base_url: http://127.0.0.1:11434/v1`).
+2. Give a task that delegates three subtasks, for example "Use delegate_task to have three subagents each summarise a different file in this repo."
+3. Without the patch, the Ollama log shows three requests accepted together, with two waiting behind the first. With slow enough prefill, the waiting children hit their first-byte timeout and retry.
+4. With the patch, the children's requests arrive one after another.
+5. With `delegation.max_concurrent_children: 3` set, the patched build runs three at once again.
+
 # 2. feat(learn): guidance for learning from agent transcripts
 
 ### What this changes
@@ -77,3 +87,4 @@ Run in Hermes's own test environment, built with `python -m pm.build_env --group
 - `python scripts/check`: all 24 checks pass on each commit.
 
 For upstream, the commits are also on two separate branches: `fix/local-endpoint-delegation-serial` and `feat/learn-from-agent-transcripts`.
+
