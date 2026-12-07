@@ -31,7 +31,7 @@ Writer sessions ran on BCC (`bcc/writer-session.sbatch`), one at a time on 2×RT
 Patch files are kept in the private extract until the owner opens the PRs.
 
 - NousResearch/hermes-agent: a delegation batch whose routes are all local endpoints runs one child at a time unless `delegation.max_concurrent_children` is set (bug 2). `/learn` guidance for agent transcripts: read every human turn, check each file's schema, weight by outcome, cover every task group (bug 1). Open PR #110946 already handles description length.
-- letta-ai/frontiermemory: the driver logs each tool round as it completes, takes an optional deadline with partial export, and accepts `FM_HERMES_BASE_URL` (bugs 3 and 5). A separate, opt-in change writes MEMORY.md as routing entries within the 2,200-character memory budget (bug 4).
+- letta-ai/frontiermemory: the driver logs each tool round as it completes, takes an optional deadline with partial export, and accepts `FM_HERMES_BASE_URL` (bugs 3 and 5). A separate, opt-in change writes MEMORY.md as routing entries within the 2,200-character memory budget (bug 4). A third change puts condition B itself into the driver as an opt-in `--coverage` mode.
 
 ## Results (2026-12-06)
 

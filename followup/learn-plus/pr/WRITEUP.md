@@ -79,7 +79,7 @@ The patches are in `evidence/patches/` and apply with `git am`. They are built o
 Open on our forks:
 
 - Hermes fixes: https://github.com/Vedant2100/hermes-agent/pull/1
-- FrontierMemory driver fixes: https://github.com/Vedant2100/frontiermemory/pull/1
+- FrontierMemory: the modified writer as an opt-in coverage mode, plus the driver fixes: https://github.com/Vedant2100/frontiermemory/pull/1
 - Benchmark defects: [DAPT port-scan verdict](https://github.com/Vedant2100/frontiermemory/issues/2), [Eurogrid reference rounding](https://github.com/Vedant2100/frontiermemory/issues/3)
 
 | Repo | Patch | Bug | Tests |
@@ -88,6 +88,7 @@ Open on our forks:
 | NousResearch/hermes-agent | `learn-transcript-guidance`: `/learn` guidance for agent transcripts (read every human turn, check each file's schema, weight by outcome, cover every task group, keep a coverage ledger) | 1 | 1 new; 26 `/learn` tests pass; `scripts/check` passes |
 | letta-ai/frontiermemory | `driver-round-log-deadline-base-url`: log each tool round as it finishes, optional deadline with partial export, `FM_HERMES_BASE_URL` | 3, 5 | new `tests/test_hermes_dream.py`; full suite 128 pass |
 | letta-ai/frontiermemory | `driver-memory-routing`: with the opt-in `--memory-routing` flag, MEMORY.md lists routing entries within the 2,200-character budget; off by default | 4 | 1 new; full suite 129 pass |
+| letta-ai/frontiermemory | `driver-coverage-mode`: condition B itself as an opt-in `--coverage` mode in the driver (corpus rendering, coverage request and ledger, one follow-up turn, delegation off, routing on); default unchanged | 1, 2, 4 | new `tests/test_hermes_coverage.py`; full suite 135 pass |
 
 Open hermes-agent PR #110946 already deals with skill description length, so these patches leave it alone.
 
@@ -98,7 +99,7 @@ Open hermes-agent PR #110946 already deals with skill description length, so the
 - `evidence/exposure.json`: E_c, which requirements each session's writer was shown, and tool call counts.
 - `evidence/misleading-flags.json`: which requirements each session's notes were flagged on.
 - `evidence/patches/`: the four upstream patches.
-- `upstream/`: PR texts for hermes-agent (2) and frontiermemory (2), and the two benchmark issues, ready to file.
+- `upstream/`: PR texts for hermes-agent (2) and frontiermemory (3, including the coverage mode), and the two benchmark issues, ready to file.
 - `pr-descriptions/`: the bodies of our fork PRs (`hermes-agent-fork-pr-1.md`, `frontiermemory-hermes-driver.md`) and the earlier per-PR Hermes drafts.
 - Code: `../render_corpus.py`, `../hermes_learn_plus.py`, `../run_original.py`, `../score_notes.py`, `../exposure.py`, `../bcc/writer-session.sbatch`.
 
