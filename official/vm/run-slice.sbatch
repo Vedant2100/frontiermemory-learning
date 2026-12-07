@@ -15,6 +15,8 @@ E=/home/csgrad/vbork001/fm-learnplus-env
 OUTS=$L/slice
 MODEL=qwen3.8:27b-mtp-q4_K_M; JUDGE=anthropic/claude-opus-5-5
 ORDER=${ORDER:-"A-1 B-1 A-2 B-2 A-3 B-3"}
+HARNESS=${HARNESS:-"fm_local.hermes_local:LocalHermes"}
+PREFIX=${PREFIX:-fm-slice}
 PR_CODE=$E/code-pr-fc37f6b
 CORPUS=$REPO/data/corpus/v1.1/inputs
 UVPY=/home/csgrad/vbork001/.local/share/uv/python/cpython-3.14.10-linux-x86_64-gnu
@@ -22,7 +24,7 @@ UVPY_LINK=/home/csgrad/vbork001/.local/share/uv/python/cpython-3.14-linux-x86_64
 HERMES=/home/csgrad/vbork001/.cache/fm-hermes-pin/source
 
 model_up "$REPO" || exit 1
-step "model up on port $PORT, relay $RELAY_PORT"
+step "model up on port $PORT, relay $RELAY_PORT; harness $HARNESS; prefix $PREFIX; order $ORDER"
 
 if [ "${SKIP_E2E:-0}" != 1 ]; then
   W=$L/sessions/PR-e2e-1
@@ -65,13 +67,13 @@ run_tasks() {
     G "$ENV; $H harbor jobs resume -p jobs/$job 2>&1 | tail -1 | cut -c1-140"
   else
     step "$job: starting with $mem"
-    G "$ENV; $H frontier-memory run-tasks --harness fm_local.hermes_local:LocalHermes $COMMON --tasks data/tasks-fm -k 1 --effort max --memory $mem --job-name $job --jobs-dir jobs -- $HARBOR_EXTRA 2>&1 | tail -1 | cut -c1-140"
+    G "$ENV; $H frontier-memory run-tasks --harness $HARNESS $COMMON --tasks data/tasks-fm -k 1 --effort max --memory $mem --job-name $job --jobs-dir jobs -- $HARBOR_EXTRA 2>&1 | tail -1 | cut -c1-140"
   fi
   G "sudo chown -R fm:fm ~/official/frontiermemory/jobs/$job"
 }
 
 for S in $ORDER; do
-  JOB=fm-slice-$S
+  JOB=$PREFIX-$S
   run_tasks "$JOB" "mem-learnplus/$S"
   for round in 1 2 3; do
     n=$(G "$ENV; python3 ~/official/fm_local/set_tools.py set-aside jobs/$JOB")

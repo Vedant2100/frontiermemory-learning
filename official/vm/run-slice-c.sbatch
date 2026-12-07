@@ -16,13 +16,14 @@ MODEL=qwen3.8:27b-mtp-q4_K_M
 CODE=$E/code-e7ff3ef
 HERMES=/home/csgrad/vbork001/.cache/fm-hermes-pin/source
 HERMES_PR=$E/hermes-pin-pr
+CIDS=${CIDS:-"C-1 C-2 C-3"}
 CORPUS=$REPO/data/corpus/v1.1/inputs
 UVPY=/home/csgrad/vbork001/.local/share/uv/python/cpython-3.14.10-linux-x86_64-gnu
 UVPY_LINK=/home/csgrad/vbork001/.local/share/uv/python/cpython-3.14-linux-x86_64-gnu
 
 model_up "$REPO" || exit 1
 step "model up on port $PORT"
-for ID in C-1 C-2 C-3; do
+for ID in $CIDS; do
   W=$L/sessions/$ID
   if [ -e "$W" ]; then step "$ID exists, skipping"; continue; fi
   mkdir -p "$W"/{workspace,logs,memory,home}
@@ -41,7 +42,7 @@ for ID in C-1 C-2 C-3; do
 done
 kill $RELAY_PID $OLLAMA_PID 2>/dev/null; pkill -u "$USER" -x ollama; sleep 10
 ORDER=""
-for ID in C-1 C-2 C-3; do [ -f "$L/sessions/$ID/memory/MEMORY.md" ] && ORDER="$ORDER $ID"; done
+for ID in $CIDS; do [ -f "$L/sessions/$ID/memory/MEMORY.md" ] && ORDER="$ORDER $ID"; done
 step "trials for:$ORDER"
 [ -n "$ORDER" ] && ORDER="$ORDER" SKIP_E2E=1 SLURM_JOB_ID=$SLURM_JOB_ID bash official/vm/run-slice.sbatch
 step "SLICE_C_DONE"
