@@ -16,7 +16,7 @@ It adds `_TRANSCRIPT_SOURCE_STANDARDS` to `build_learn_prompt`, after the knowle
 
 We ran `/learn` with a local Qwen 27B writer on a corpus of 750 agent attempts in five log formats, from the FrontierMemory benchmark. For 18 of 19 requirements that later tasks failed, the corpus held at least part of the information, mostly in late turns where the person who set the task answered questions or asked for changes. The writer wrote its own parsers. These kept only the first user message, failed on two of the formats, and cut each record to 150 to 500 characters. Across three `/learn` runs, only 1 to 6 of the 19 reached the notes.
 
-A writer whose prompt follows the same rules, given a pre-rendered corpus, scored 2.98 out of 5 on blind-labelled coverage of those requirements, averaged over 3 sessions. Stock `/learn` scored 0.71 over 3 sessions. The rendering changed as well as the prompt, so these numbers don't measure this section alone, and we have not yet measured task pass rates.
+A writer whose prompt follows the same rules, given a pre-rendered corpus, scored 2.98 out of 5 on blind-labelled coverage of those requirements, averaged over 3 sessions. Stock `/learn` scored 0.71 over 3 sessions. The rendering changed as well as the prompt, so these numbers don't measure this section alone. One session of the stock FrontierMemory driver on Hermes with this section added scored 1.43; a single session is a data point, not a comparison.
 
 ## Related Issue
 

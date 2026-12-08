@@ -36,7 +36,7 @@ We ran 3 stock and 3 coverage-mode writer sessions, interleaved, on the same 2×
 | Skills written | 1 general playbook each | 9, 21 and 9 |
 | Minutes | 23 to 129 | 87 to 124 |
 
-The difference is 2.27 (bootstrap 95% interval 1.28 to 3.26, one-sided permutation p = 0.05, the floor for 3 sessions per condition). These scores measure what the notes contain. We haven't yet measured whether task agents pass more tasks with them. The labellers flagged the coverage-mode notes on one requirement (awilix) in all three sessions, because the notes leave version bumps to the maintainer.
+The difference is 2.27 (bootstrap 95% interval 1.28 to 3.26, one-sided permutation p = 0.05, the floor for 3 sessions per condition). These scores measure what the notes contain. In a six-task trial with the official Hermes task agent and the same local model, coverage-mode notes did not change whole-task passes (0 of 18 for both writers). The agent seldom opened the skill that held the rule it needed, because the skills' routing lines quote corpus prompt openings that the test tasks do not share. With every note put into the agent's system prompt, word2vec passed in 2 of 3 runs. Details: https://github.com/Vedant2100/frontiermemory-learning/blob/main/followup/learn-plus/pr/DOWNSTREAM.md The labellers flagged the coverage-mode notes on one requirement (awilix) in all three sessions, because the notes leave version bumps to the maintainer.
 
 ## Reproducing the measurement
 

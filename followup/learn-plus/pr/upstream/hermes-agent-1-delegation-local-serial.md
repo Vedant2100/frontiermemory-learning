@@ -55,3 +55,7 @@ None found. Searched issues and PRs for local delegation, concurrency and Ollama
 ## Not included
 
 A local server set up for parallel requests is still treated as one-slot. Users with one can set `delegation.max_concurrent_children`.
+
+## Run check
+
+We ran the stock FrontierMemory `/learn` driver on Hermes d923a5eb with this patch, against a local Ollama server with one request slot. The writer delegated to 5 subagents. All 5 completed, their run times (975 to 1,402 seconds) add up to the batch total (5,852 seconds), so they ran one at a time, and no request hit a first-byte timeout.
