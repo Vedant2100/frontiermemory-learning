@@ -34,16 +34,41 @@ The task slice is six tasks, each tried once with each notes set, so 3 sets × 6
 | customer-delivery: monotonic timing | 3 / 3 | 3 / 3 | 2 / 3 |
 | dapt: tests passed, out of 14 | 4, 3, 5 | 12, 12, 12 | 11, 12, 12 |
 
+## Against the original runs
+
+The task side of the slice is the same as in our main study (same node, model, context length, pinned Hermes task agent, effort, VM and grader). Two things differ. The main study's notes came from FrontierMemory's `generate-memory` inside the VM; our A and B sessions ran the driver in a container on the host. And the main study used one notes set per arm with 3 attempts per task, where the slice uses 3 notes sets with one attempt each. The main study's results on the same six tasks:
+
+| Arm (main study unless marked) | Whole tasks passed | word2vec | dapt tests passed, of 14 |
+|---|---|---|---|
+| No memory | 1 / 18 | 0 / 3 | 3, 4, 10 |
+| Run 1 notes | 2 / 18 | 2 / 3 | 6, 8, 11 |
+| Run 3 notes | 2 / 18 | 2 / 3 | 4, 9, 5 |
+| Run 4 notes | 1 / 18 | 1 / 3 | 4, 12, 9 |
+| Run 1 notes, all shown | 2 / 18 | 2 / 3 | 11, 11, 11 |
+| Read-first nudge, run 1 notes | 3 / 18 | 3 / 3 | 11, 12, 11 |
+| Raw earlier runs as files | 3 / 18 | 3 / 3 | 9, 10, 12 |
+| **Slice A** | 0 / 18 | 0 / 3 | 4, 3, 5 |
+| **Slice B** | 0 / 18 | 0 / 3 | 12, 12, 12 |
+| **Slice B, all shown** | 2 / 18 | 2 / 3 | 11, 12, 12 |
+
+Every pass in every arm on these six tasks is word2vec, apart from one cookie-store pass with no memory. Main-study dapt counts are its partial-credit fractions times 14.
+
+Three things follow:
+
+- B with every note shown (2 / 18) ties the main study's all-shown arm with run 1 notes. It does not beat it. Shown in full, the official notes already led to word2vec passes, so the slice does not show that B's content improves whole-task passes.
+- B's dapt scores (12, 12, 12) sit at the top of the main study's range, not above it. Main-study arms that made the agent read its notes reached 11 to 12. What B adds is consistency under normal loading: all three runs opened the dapt skill.
+- Our fresh A notes did worse on word2vec than the main study's notes (0 of 3, against 5 of 9 across runs 1, 3 and 4). Three trials cannot separate that from chance, but slice A should not be read as a stand-in for the main study's notes.
+
 ## Why the checks failed: the trial records
 
 We copied the agent trajectories and verifier outputs out of the VM and, for each failed check, looked at two things: whether the notes held the rule, and whether the agent opened the note that held it.
 
 1. **With normal loading, the agent mostly did not open the note that held the rule.** In B the release-tier rule, the runnable-example rule and the monotonic-timing rule were all in the notes, in skills the agent never opened on those tasks. Each skill's "when to load" line in MEMORY.md quotes how the corpus prompts begin. The test tasks begin differently, so the agent did not connect them. In one word2vec run it opened two unrelated skills (legal compliance and finance models) instead.
-2. **When the agent did open the right note, it used it.** All three B runs opened the dapt skill and passed 12 of 14 dapt tests, against 3 to 5 for A, whose notes have no dapt content. Both normal-loading word2vec runs that put the output file in the right place had opened a note giving its location. A third run opened such a note and still wrote the file elsewhere.
+2. **When the agent did open the right note, it used it.** All three B runs opened the dapt skill and passed 12 of 14 dapt tests, against 3 to 5 for A, whose notes have no dapt content. Main-study arms that made the agent read its notes reached the same 11 to 12. Both normal-loading word2vec runs that put the output file in the right place had opened a note giving its location. A third run opened such a note and still wrote the file elsewhere.
 3. **With every note in the prompt, the agent acted on the notes, wrong ones too.** Word2vec put the output in the right place in all three runs and passed twice. On awilix, the agent changed the version in two of three runs, which no normal-loading run did, but both values were wrong, and each traces to the notes. B-1's note infers a mapping for a tier the corpus never shows, and infers it wrongly. B-2's notes say tiers decide the bump but give no mapping, so the agent made one up. B-3's notes only say where the tier is recorded, and that run left the version alone.
 4. **Some rules were too vague to act on.** B notes mention a runnable failure example in passing ("provide runnable examples and docs before ship when asked"). No run, with or without the notes shown, added one.
 
-Our reading is that the agent faces two problems, one after the other. First it has to find the right note, which normal loading mostly failed to do. Then the note has to be correct and specific enough to act on. Better writing alone (B over A) did not move whole-task passes, because the agent rarely reached the notes. Showing every note fixed retrieval and exposed the content problem.
+Our reading is that the agent faces two problems, one after the other. First it has to find the right note, which normal loading mostly failed to do. Then the note has to be correct and specific enough to act on. Better writing alone (B over A) did not move whole-task passes, because the agent rarely reached the notes. Showing every note fixed retrieval and exposed the content problem. It did not beat showing every note of the official writer's run 1, so on these six tasks the slice shows the mechanism, not a gain in passes from B's content.
 
 This is one attempt per task and notes set: 18 trials per condition, on six tasks. The dapt gain may come from facts the B writer copied from corpus records that are close to the test task (see FrontierMemory issue #2). If so, it is recall of those facts and says little about learned procedure.
 
