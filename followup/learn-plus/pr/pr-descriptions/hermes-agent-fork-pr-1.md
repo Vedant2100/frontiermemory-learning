@@ -53,6 +53,10 @@ We saw the stall in our own `/learn` runs, which reviewers can't rerun without a
 4. With the patch, the children's requests arrive one after another.
 5. With `delegation.max_concurrent_children: 3` set, the patched build runs three at once again.
 
+## Run check
+
+We ran the official FrontierMemory `/learn` driver on Hermes d923a5eb with this branch's two commits applied, against a local Ollama server with one request slot (qwen3.8 27B). The writer split the corpus across 5 subagents with `delegate_task`. All 5 completed, and their run times (975 to 1,402 seconds) add up to the batch total (5,852 seconds), so they ran one at a time. No request hit a first-byte timeout. Without the patch, the same kind of run started the children together, and they failed on first-byte timeouts. The per-child numbers are in [c1-delegation.json](https://github.com/Vedant2100/frontiermemory-learning/blob/main/followup/learn-plus/pr/evidence/c1-delegation.json).
+
 # 2. feat(learn): guidance for learning from agent transcripts
 
 ### What this changes
@@ -78,6 +82,8 @@ We did not measure this prompt section on its own. A writer whose prompt follows
 
 Open PR #110946 deals with the length of skill descriptions. This PR does not touch that.
 
+The same session wrote notes that blind labellers scored 1.43 out of 5 for coverage of the corpus's task requirements, against 0.71 for the stock driver on unpatched Hermes (mean of 3 sessions). It is a single session, so treat it as a data point. In separate task trials, the agent seldom opened the right learned skill in one-shot mode; issue #2 describes the prompt that makes skill loading optional there. Details: [DOWNSTREAM.md](https://github.com/Vedant2100/frontiermemory-learning/blob/main/followup/learn-plus/pr/DOWNSTREAM.md).
+
 # Tests and checks
 
 Run in Hermes's own test environment, built with `python -m pm.build_env --group dev --group test` from the committed lock (Python 3.14.9, Linux):
@@ -87,4 +93,5 @@ Run in Hermes's own test environment, built with `python -m pm.build_env --group
 - `python scripts/check`: all 24 checks pass on each commit.
 
 For upstream, the commits are also on two separate branches: `fix/local-endpoint-delegation-serial` and `feat/learn-from-agent-transcripts`.
+
 

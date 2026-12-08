@@ -39,7 +39,13 @@ We ran 3 stock and 3 coverage-mode writer sessions, interleaved, on the same 2×
 | Skills written | 1 general playbook each | 9, 21 and 9 |
 | Minutes | 23 to 129 | 87 to 124 |
 
-The difference is 2.27 (bootstrap 95% interval 1.28 to 3.26, one-sided permutation p = 0.05, the floor for 3 sessions per condition). These scores measure what the notes contain. We haven't yet measured whether task agents pass more tasks with them. The labellers flagged the coverage-mode notes on one requirement (awilix) in all three sessions, because the notes leave version bumps to the maintainer.
+The difference is 2.27 (bootstrap 95% interval 1.28 to 3.26, one-sided permutation p = 0.05, the floor for 3 sessions per condition). These scores measure what the notes contain. The labellers flagged the coverage-mode notes on one requirement (awilix) in all three sessions, because the notes leave version bumps to the maintainer.
+
+### Task results
+
+We ran six tasks (both awilix release-tier variants, build-word2vec-pipeline, cookie-store, customer-delivery and dapt), once per notes set, with the official Hermes task agent and the same local model. Stock notes passed 0 of 18 whole tasks, and coverage-mode notes also passed 0 of 18. Below the task level the coverage notes helped on dapt: 12 of 14 tests in all three runs, against 3 to 5 for stock notes. They did not help on the user-preference checks.
+
+The trajectories show why. The task agent rarely opened the skill that held the rule it needed. Each skill's routing line quotes how corpus prompts begin, and the test tasks begin differently. When we put every coverage-mode note into the agent's system prompt instead, the agent passed word2vec in 2 of 3 runs and changed the awilix version in 2 of 3. Both version changes were wrong: one followed a rule the writer had inferred for a tier the corpus never shows, and the other followed no rule at all. So coverage mode gets the knowledge into the notes, but by itself it does not get the knowledge to the agent. Per-trial results and the analysis are in [DOWNSTREAM.md](https://github.com/Vedant2100/frontiermemory-learning/blob/main/followup/learn-plus/pr/DOWNSTREAM.md).
 
 ## Reproducing the measurement
 
@@ -92,7 +98,7 @@ Without this, a session that hits the harness limit leaves logs and no skills. O
 
 ## Commits 2 to 4: optional MEMORY.md routing (`--memory-routing`)
 
-MEMORY.md is in every task-agent system prompt, but the driver fills it with bare skill links. With the flag, it holds one entry per skill: ``Learned skill `name` (skills/path/SKILL.md): <description>. Before starting a matching task, load it with skill_view("name").`` The index always fits Hermes's 2,200-character memory budget. Descriptions shrink first, then entries switch to a compact `skill_view("name") before a task like: <description>` form, then to names only. In the audit, when notes fully covered a check, agents met it in 42 of 42 cases when they opened the note and 20 of 41 when they opened none. That comparison is observational. The flag is off by default, so the official arm stays comparable with earlier submissions.
+MEMORY.md is in every task-agent system prompt, but the driver fills it with bare skill links. With the flag, it holds one entry per skill: ``Learned skill `name` (skills/path/SKILL.md): <description>. Before starting a matching task, load it with skill_view("name").`` The index always fits Hermes's 2,200-character memory budget. Descriptions shrink first, then entries switch to a compact `skill_view("name") before a task like: <description>` form, then to names only. In the audit, when notes fully covered a check, agents met it in 42 of 42 cases when they opened the note and 20 of 41 when they opened none. That comparison is observational. In our trial slice the routing lines did not do this job well: written by a local 27B model, they quote corpus prompt openings, and the agent seldom matched them to the test tasks (see Task results above). The next thing to try is routing text that describes the kind of task. The flag is off by default, so the official arm stays comparable with earlier submissions.
 
 ## Tests
 
@@ -107,5 +113,6 @@ MEMORY.md is in every task-agent system prompt, but the driver fills it with bar
 After `uv sync --all-extras --all-groups`, the full suite passes (141 tests). That includes a budget test for 1 to 400 skills.
 
 Write-up and evidence: https://github.com/Vedant2100/frontiermemory-learning/tree/main/followup/learn-plus
+
 
 
