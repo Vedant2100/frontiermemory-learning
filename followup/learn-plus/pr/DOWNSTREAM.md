@@ -100,9 +100,37 @@ Our results agree on two points and differ on one:
 
 In our main study (corpus v1.1, 15 tasks, 3 attempts each), an arm that gave the agent the raw earlier runs as files, with no `/learn` notes, passed 9 of 45 against 7 of 45 for the official `/learn` notes. That difference is inside the noise. The study did not test Letta's search setup, but it gave no sign that dreaming beats search with a local writer.
 
+## Comparison with Hatchery's post on searching raw logs
+
+Hatchery's post "The bitter lesson for agent memory" (Arjun Kumar, https://hatchery.build/blog/the-bitter-lesson-for-agent-memory, 2026-12-02) argues the opposite of Letta's: do not compress past runs into notes at all. Store every turn verbatim and let the agent search it with SQLite full-text search and SQL. On DolphinBench, LongMemEval V1 and V2, and BEAM it reports matching or beating dedicated memory systems, at about a tenth of the cost of putting the whole history in context, with larger gains from stronger models. On Continual Learning Bench (40 SQL episodes, the one benchmark of the five that tests applying lessons rather than recalling facts), adding a wiki written from the logs ("dreaming") changed mean reward by −0.011 for Opus 5.5, −0.004 for GPT-6.1 Terra and +0.039 for GPT-6.1 Sol, which the post calls within run-to-run spread. For weaker models it added +0.118 (GPT-6 Luna), +0.227 (Sonnet 5.5) and +0.134 (Haiku 5.5). The post concludes that wikis act as a scaffold for weaker models. FrontierMemory is not among its benchmarks.
+
+Where our results agree:
+
+- **Compression loses what the task needs.** In our main study most misses traced to the writer: it kept first messages, failed on two of the corpus's five log formats and cut records short. The coverage writer lost less, but it still turned incomplete evidence into a wrong release-tier rule. Hatchery shows the same failure: a Sonnet 5.5 wiki recorded the wrong price column after a schema change, while Opus 5.5 searching the raw log found the right one.
+- **Finding the right record depends on cues.** The post calls these cues "information scent" and proposes a small always-loaded cache, an index of pointers, and the raw log beneath them. Our MEMORY.md index quoted how corpus prompts begin, which gave a new task nothing to match, and the agent opened the wrong notes.
+
+Where they differ, or our data cannot say:
+
+- **Recall vs transfer.** Four of Hatchery's five benchmarks ask the agent to find a past fact. FrontierMemory asks it to apply what earlier runs taught to a different task. That may explain why Letta, measuring on FrontierMemory, finds dreaming ahead of search, while Hatchery, measuring mostly recall, finds search ahead.
+- **Weak models.** Hatchery finds notes help weaker models most. Our weakest setup (a local 27B model) gained nothing from `/learn` notes over the related raw runs given as files (9 of 45 against 7 of 45, inside the noise). But Hatchery's weakest models are far stronger than ours, so the results do not conflict.
+- **Search tools.** Our raw-runs arm gave plain files and shell tools, and only the runs related to each task. Hatchery's agent gets ranked full-text search, verbatim reads and read-only SQL over every session. We have not tested that.
+
+### The test now queued
+
+Amendment B7 of `results/preregistration-arms.md` (tag `prereg-arms-b7`) runs Hatchery's setup on the full task set: 15 tasks, 3 attempts each, 45 trials per arm, under every rule of the main study.
+
+| Arm | What the agent gets | Hatchery's name |
+|---|---|---|
+| search | no notes; four search tools over all 750 corpus runs | raw logs |
+| searchnotes | run 1's `/learn` notes as usual, plus the same tools | raw logs + wiki |
+| control2 | no notes, no tools | stateless |
+
+The tools (`official/fm_local/sessions_plugin/`) port Hatchery's published `sessions` library (github.com/clavia-labs/agent-memory-benchmarks): same tables, tokenizer, ranking, limits and tool descriptions. The prompt is Hatchery's, minus the lines specific to its SQL benchmark. control2 repeats the no-memory control in the same time window, because the slice did worse on word2vec than the main study. If control2 differs clearly from the original control, the search arms are compared only with control2. The amendment also fixes, before any trial, what counts as a clear effect and which comparisons are one-sided.
+
 ## Next
 
 - Have the writer describe each skill's "when to load" by the kind of task, not by quoting the corpus prompt. Then rerun normal loading with B notes.
 - Have the writer mark rules it inferred from incomplete evidence, and state each user preference as an instruction.
 - Run the same slice with notes from a frontier writer and the same local task agent.
+- Report the B7 search arms when they finish (queued Dec 8, about 60 hours of GPU time).
 - Rerun C if the Hermes PR needs task-level evidence. The half-finished C-2 folder is kept as a record, so new sessions need new IDs (`CIDS="C-1 C-4 C-5"` in `official/vm/run-slice-c.sbatch`). The run-level evidence above is what the patch claims.
