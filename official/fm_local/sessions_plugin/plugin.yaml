@@ -1,0 +1,9 @@
+name: fm-sessions
+version: "0.1.0"
+description: "FrontierMemory study, search arm: read-only search over the corpus as an event log (port of the Hatchery/Tardigrade multiSessionLog tools). Counts only in fm-sessions-metrics.json."
+author: "FrontierMemory study"
+provides_tools:
+  - sessions_list
+  - sessions_search
+  - sessions_read
+  - sessions_query

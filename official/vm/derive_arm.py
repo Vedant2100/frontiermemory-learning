@@ -15,6 +15,10 @@ import sys
 
 HERMES = "fm_local.hermes_local:LocalHermes"
 ARM = "fm_local.arm_hermes:ArmHermes --ak arm={}"
+SEARCH = "fm_local.search_hermes:SearchHermes"
+SEARCH_INDEX = "official/sessions-index/index.sqlite"
+HOST_INDEX = "/home/csgrad/vbork001/fm-extract-20261116/search-arm/index-v3/index.sqlite"
+INDEX_SHA256 = "2de043a4c2e2faf67729888842fe6baa6c4ce7ac92f6bae7258e711be1c95ba4"
 CORPUS = "--ak corpus_dir=\\$PWD/data/corpus/v1.1/inputs"
 # memory: run1 = HM run 1's generation, reused; none; placebo = built from run 1; generate = a fresh generation of this arm;
 # recency = generation only, on a perturbed corpus copy, then a probe (no task trials).
@@ -34,6 +38,9 @@ ARMS = {
                      "provider": "anthropic"},
     "km":           {"harness": "fm_local.claude_code_local:LocalClaudeCode", "memory": "run1", "api": "/v1/messages",
                      "provider": "anthropic"},
+    "search":       {"harness": f"{SEARCH} --ak index=\\$HOME/{SEARCH_INDEX}", "memory": "none", "index": True},
+    "searchnotes":  {"harness": f"{SEARCH} --ak index=\\$HOME/{SEARCH_INDEX}", "memory": "run1", "index": True},
+    "control2":     {"harness": HERMES, "memory": "none"},
     "recency-a":    {"harness": HERMES, "memory": "recency", "variant": "a"},
     "recency-b":    {"harness": HERMES, "memory": "recency", "variant": "b"},
 }
@@ -103,6 +110,13 @@ def derive(arm: str, src: str, e2e: bool) -> str:
         ('G "nohup bash ~/official/fm_local/key_audit.sh',
          'R0=$(wc -l < "$OLOG/relay.log" 2>/dev/null || echo 0)\nG "nohup bash ~/official/fm_local/key_audit.sh'),
     ]
+    if spec.get("index"):
+        pairs.append(('"${SCP[@]}" "$REPO/official/fm_local" fm@127.0.0.1:official/\n',
+                      '"${SCP[@]}" "$REPO/official/fm_local" fm@127.0.0.1:official/\n'
+                      f'echo "{INDEX_SHA256}  {HOST_INDEX}" | sha256sum -c --quiet || {{ echo "INDEX_SHA_MISMATCH"; exit 1; }}\n'
+                      f'G "mkdir -p ~/official/sessions-index; echo {INDEX_SHA256}  {SEARCH_INDEX} > /tmp/ix.sha; cd ~ && sha256sum -c --quiet /tmp/ix.sha" 2>/dev/null '
+                      f'|| "${{SCP[@]}}" "{HOST_INDEX}" fm@127.0.0.1:{SEARCH_INDEX}\n'
+                      f'G "echo {INDEX_SHA256}  {SEARCH_INDEX} > /tmp/ix.sha; cd ~ && sha256sum -c --quiet /tmp/ix.sha" || {{ echo "INDEX_COPY_FAILED"; exit 1; }}\n'))
     if spec["memory"] not in ("run1", "generate", "recency"):  # no generation job to bundle
         pairs.append(('[ "$SET" = control ] && [ "$SMOKE" != 1 ] || G "$ENV; frontier-memory bundle',
                       'true || G "$ENV; frontier-memory bundle'))

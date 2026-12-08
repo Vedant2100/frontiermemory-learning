@@ -217,3 +217,63 @@ start after Nov 16 06:00.
 `run-blend.sh` (new files; `derive_arm.py` and the running drivers are not edited), `blend_hermes.py`, `blend_rewrite.py`,
 `blend_check.py`, tests in `official/tests/test_blend*.py`. A guard (`official/vm/handover-b6.sh`) stops `next-study-5.sh` right
 after the generator arm's last check, before it releases the job, and queues `next-study-6.sh`.
+
+## Amendment B7 (2026-12-08, before any search, searchnotes or control2 trial)
+
+**Change (user decision, Dec 8: "do it in a sound way ... like prev only six tasks").** Three new exploratory arms, each
+15 tasks x 3 attempts = 45 trials under every rule in "What stays exactly as in the main study". They test the claim of
+"The bitter lesson for agent memory" (Arjun Kumar, hatchery.build, 2026-12-02): letting the agent search its own raw logs
+with full-text search and SQL matches or beats memory systems that compress logs into notes, while notes ("wiki") help
+weaker models.
+
+**The arms.**
+
+| Arm | Memory | Added | Hatchery equivalent |
+|---|---|---|---|
+| search | none | the four search tools over the whole corpus, and the search prompt | raw logs |
+| searchnotes | HM run 1's memory, loaded as in HM | the same tools and prompt | raw logs + wiki |
+| control2 | none | nothing: the no-memory control (A0) again | stateless |
+
+control2 runs between the other two, so the three sets share one time window. It exists because the slice (Dec 6-7) did
+worse on word2vec than the main study did with similar notes; if control2 differs clearly from A0 (the rule below), the
+search arms are compared only with control2, and main-study arms are reported as not comparable.
+
+**The tools** (`official/fm_local/sessions_plugin/`): `sessions_list`, `sessions_search`, `sessions_read` and
+`sessions_query`, a Python port of `lib/sessions.ts` in github.com/clavia-labs/agent-memory-benchmarks (pushed
+2026-12-03): the same tables, FTS5 `porter unicode61` tokenizer, bm25 ranking, snippet call, policy limits (50 listed,
+25 hits, 60 turns, 100 rows, 32,768 characters, 8,192-character queries, 32-token snippets), read-only SELECT/WITH rule and
+tool descriptions. Departures, all disclosed:
+- `sessions_read` takes the turns from the index's `turns` table, not one SQLite file per session (same rows).
+- The pinned Hermes hides plugin tools behind its tool_search bridge. The plugin adds its four names to Hermes's core-tool
+  list so the model sees them directly, as Hatchery's agent does. Checked on the pinned source with the study's real config:
+  the visible tool list is the control's plus exactly these four.
+- Tool parameters use plain JSON types instead of nullable unions, for the local model server.
+
+**The index** (`official/fm_local/build_sessions_index.py`): one session per corpus v1.1 record (750), in file-name order,
+turns from `followup/learn-plus/render_corpus.load` (all five formats, full text, nothing cut): 69,722 turns, 146.7 M
+characters, sha256 `2de043a4…`. Corpus records carry no reliable order, so `date` is the record's first ISO date (16 have
+none) and means little.
+
+**The prompt** (through `agent.system_prompt`, as read-first and all-shown): Hatchery's CL-bench first-turn status line and
+its two instructions about the session tools, with "episodes" changed to "sessions" and "schemas," dropped; its other lines
+(the CL-bench JSON answer format) do not apply. Text in `official/fm_local/arm_logic.py` (`SEARCH_PROMPT`). This prompt
+asks the agent to search first, so it is also a nudge; read-first (HM1 plus a nudge) is the reference for that part.
+
+**Checks.** Each arm first runs one uncounted end-to-end Word2Vec trial. `arm_check.py` checks every trial: the prompt the
+model received, the index digest and session count, and the plugin's own record that it registered the tools, made them
+direct, found the index and has FTS5; memory shown in searchnotes and not in search or control2. The serving and trial
+checks and the no-reward rerun rule (B3, B5) apply unchanged.
+
+**Comparisons (exploratory, labelled so).** Statistics as in B6: strict pass rate (primary) with the paired sign-flip over
+the 15 tasks, and hidden tests passed. **Written before any trial: a clear effect means hidden tests passed up (or down) by
+at least 0.15 per task with one-sided p < 0.05, or strict pass rate up (or down) on at least 3 tasks and in the other
+direction on none.** Anything less is reported as no clear effect.
+1. search vs control2: does searching the raw logs help? (one-sided, search > control2)
+2. searchnotes vs HM1: do the tools add anything to the notes? (one-sided, searchnotes > HM1)
+3. search vs HM1 and searchnotes vs search: Hatchery's two comparisons, logs vs notes and the wiki delta (two-sided,
+   descriptive).
+4. control2 vs A0: drift check (two-sided, rule above).
+Also reported: tool calls per trial by tool, and the share of trials that searched at all.
+
+**Order and time.** search, control2, searchnotes, each with its end-to-end trial first, in one held job after StaleStream's
+job 335341 (agreed with the StaleStream advisor session, Dec 8). About 60 h. Not part of any submission.

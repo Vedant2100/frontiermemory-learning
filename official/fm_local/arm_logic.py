@@ -164,3 +164,13 @@ def cue_match(call_text: str, skill_terms: dict[str, frozenset[str]], fired: set
     """Skill keys (sorted) that fire for one tool call: not fired yet, and >= CUE_MIN_SHARED shared terms."""
     seen = cue_terms(call_text)
     return sorted(k for k, terms in skill_terms.items() if k not in fired and len(seen & terms) >= CUE_MIN_SHARED)
+
+
+SEARCH_INDEX = "official/sessions-index/index.sqlite"
+SEARCH_PROMPT = (
+    "[Memory status: {n} completed prior sessions are stored verbatim and indexed in index.sqlite. "
+    "Use sessions_* tools if prior experience helps.]\n\n"
+    "All prior completed sessions (prompts, actions, observations, and final feedback) are stored verbatim in SQLite "
+    "and indexed. When prior sessions exist, use sessions_list, sessions_search, sessions_read, and sessions_query "
+    "(SQLite SQL) directly to inspect learned rules, past errors, and successful patterns before acting."
+)

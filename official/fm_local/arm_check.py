@@ -6,7 +6,8 @@ never saved, D125), the harness's agent/arm-report.json, the cue plugin's agent/
 Skill names are matched only inside <available_skills>, because HM's MEMORY.md block also lists every skill's folder.
 Prints counts and pass/fail only. Guest system Python (standard library and PyYAML, through api_prompt.py).
 
-    python3 arm_check.py <task job dir> <arm>        (run from ~/official/frontiermemory, as the derived set script does)
+    python3 arm_check.py <task job dir> <arm>        (run from ~/official/frontiermemory, as the derived set script does;
+                                                     the search arms read ~/official/sessions-index/index.sqlite from there)
 """
 
 from __future__ import annotations
@@ -23,7 +24,7 @@ import arm_logic  # noqa: E402
 from pathlib import Path  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
-MEMORY_OF = {"readfirst": "jobs/fm-gen-run1", "scoped": "jobs/fm-gen-run1", "cue": "jobs/fm-gen-run1",
+MEMORY_OF = {"searchnotes": "jobs/fm-gen-run1", "readfirst": "jobs/fm-gen-run1", "scoped": "jobs/fm-gen-run1", "cue": "jobs/fm-gen-run1",
              "categorized": "jobs/fm-gen-run1", "cm": "jobs/fm-gen-run1", "km": "jobs/fm-gen-run1",
              "placebo": "jobs/fm-mem-placebo", "generator": "jobs/fm-gen-arm-generator"}
 MEMORY_HEAD = "# Learned Hermes skills"  # first line of a Hermes /learn MEMORY.md (hermes_dream.export_skills)
@@ -72,6 +73,12 @@ def check_trial(arm: str, trial: Path, mem: Path | None, emap: dict) -> list[str
     leaves = [s["name"] for s in arm_logic.skills(mem)] if mem else []
     in_index = sum(f"- {name}:" in index or f"- {name}\n" in index for name in leaves)
     report = load(trial / "agent" / "arm-report.json")
+    if arm == "control2":
+        if MEMORY_HEAD in sp or in_index:
+            bad.append("memory shown in the no-memory control")
+        if isinstance(memory_meta, dict) and memory_meta.get("sha256"):
+            bad.append("memory loaded in the no-memory control")
+        return bad
     if arm not in ("placebo", "generator") and (report is None or report.get("arm") != arm):
         return ["no arm report for this arm"]
     if arm in ("placebo", "generator") and MEMORY_HEAD not in sp:
@@ -103,6 +110,18 @@ def check_trial(arm: str, trial: Path, mem: Path | None, emap: dict) -> list[str
             bad.append("cue plugin saw a different number of skills")
         if in_index or MEMORY_HEAD in sp:
             bad.append("memory shown at start in the cue arm")
+    if arm in ("search", "searchnotes"):
+        prompt = arm_logic.SEARCH_PROMPT.format(n=SEARCH["sessions"])
+        if api_prompt.ephemeral(trial) != prompt or prompt not in sp \
+                or report.get("system_prompt_sha256") != hashlib.sha256(prompt.encode()).hexdigest():
+            bad.append("search prompt not the system prompt the report records")
+        if report.get("index_sha256") != SEARCH["sha256"] or report.get("index_sessions") != SEARCH["sessions"]:
+            bad.append("index differs from the one in the guest")
+        m = load(trial / "agent" / "fm-sessions-metrics.json")
+        if m is None or not all(m.get(k) for k in ("registered", "direct", "fts5", "index_found")):
+            bad.append("search tools not registered, not direct, or index or FTS5 missing")
+        if (MEMORY_HEAD in sp) != (arm == "searchnotes"):
+            bad.append("memory block presence differs from the arm")
     if arm in ("raw", "evidence"):
         if arm == "evidence" and task not in emap:
             return [f"task {task!r} not in evidence-runs.json"]
@@ -115,8 +134,24 @@ def check_trial(arm: str, trial: Path, mem: Path | None, emap: dict) -> list[str
     return bad
 
 
+SEARCH: dict = {}
+
+
+def index_facts(path: Path) -> dict:
+    import sqlite3
+    h = hashlib.sha256()
+    with path.open("rb") as f:
+        for block in iter(lambda: f.read(1 << 20), b""):
+            h.update(block)
+    with sqlite3.connect(f"file:{path}?mode=ro", uri=True) as db:
+        n = db.execute("SELECT COUNT(*) FROM sessions").fetchone()[0]
+    return {"sha256": h.hexdigest(), "sessions": n}
+
+
 def main(argv: list[str]) -> int:
     job, arm = Path(argv[1]), argv[2]
+    if arm in ("search", "searchnotes"):
+        SEARCH.update(index_facts(Path.cwd().parent.parent / arm_logic.SEARCH_INDEX))
     mem = memory_dir(MEMORY_OF[arm]) if arm in MEMORY_OF else None
     emap = json.loads((HERE / "evidence-runs.json").read_text())
     if arm == "generator":
