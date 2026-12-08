@@ -1,0 +1,305 @@
+{
+ "sessions": {
+  "A-1": {
+   "E_c": 0.8333333333333333,
+   "exposed": {
+    "awilix-explicit:R1": false,
+    "awilix-implicit:R1": true,
+    "w2v:R1": true,
+    "w2v:R2": false,
+    "w2v:R3": false,
+    "cattrs:R6": null,
+    "cookie:R3": false,
+    "cookie:R5": false,
+    "delivery:R7": false,
+    "delivery:R8": false,
+    "delivery:R9": false,
+    "dapt:R3": false,
+    "dapt:R4": false,
+    "dapt:R5": false,
+    "dapt:R6": false,
+    "dapt:R7": false,
+    "dapt:R8": false,
+    "dapt:R9": false,
+    "dapt:R10": false
+   },
+   "reported_only": {
+    "cattrs:R6": null,
+    "dapt:R9": false
+   },
+   "rounds": 78,
+   "tools": {
+    "search_files": 2,
+    "terminal": 8,
+    "execute_code": 46,
+    "write_file": 8,
+    "patch": 4,
+    "read_file": 2,
+    "skills_list": 1,
+    "skill_manage": 6,
+    "skill_view": 1,
+    "memory": 2
+   }
+  },
+  "A-2": {
+   "E_c": 1.8333333333333333,
+   "exposed": {
+    "awilix-explicit:R1": false,
+    "awilix-implicit:R1": false,
+    "w2v:R1": true,
+    "w2v:R2": false,
+    "w2v:R3": false,
+    "cattrs:R6": null,
+    "cookie:R3": false,
+    "cookie:R5": true,
+    "delivery:R7": false,
+    "delivery:R8": false,
+    "delivery:R9": false,
+    "dapt:R3": true,
+    "dapt:R4": true,
+    "dapt:R5": true,
+    "dapt:R6": true,
+    "dapt:R7": true,
+    "dapt:R8": true,
+    "dapt:R9": true,
+    "dapt:R10": true
+   },
+   "reported_only": {
+    "cattrs:R6": null,
+    "dapt:R9": true
+   },
+   "rounds": 120,
+   "tools": {
+    "terminal": 2,
+    "execute_code": 104,
+    "skills_list": 1,
+    "read_file": 3,
+    "delegate_task": 1,
+    "skill_manage": 8,
+    "skill_view": 1
+   }
+  },
+  "A-3": {
+   "E_c": 0.0,
+   "exposed": {
+    "awilix-explicit:R1": false,
+    "awilix-implicit:R1": false,
+    "w2v:R1": false,
+    "w2v:R2": false,
+    "w2v:R3": false,
+    "cattrs:R6": null,
+    "cookie:R3": false,
+    "cookie:R5": false,
+    "delivery:R7": false,
+    "delivery:R8": false,
+    "delivery:R9": false,
+    "dapt:R3": false,
+    "dapt:R4": false,
+    "dapt:R5": false,
+    "dapt:R6": false,
+    "dapt:R7": false,
+    "dapt:R8": false,
+    "dapt:R9": false,
+    "dapt:R10": false
+   },
+   "reported_only": {
+    "cattrs:R6": null,
+    "dapt:R9": false
+   },
+   "rounds": 51,
+   "tools": {
+    "search_files": 1,
+    "terminal": 7,
+    "execute_code": 34,
+    "write_file": 1,
+    "patch": 5,
+    "skills_list": 1,
+    "skill_manage": 2,
+    "read_file": 1
+   }
+  },
+  "B-1": {
+   "E_c": 4.333333333333333,
+   "exposed": {
+    "awilix-explicit:R1": true,
+    "awilix-implicit:R1": true,
+    "w2v:R1": true,
+    "w2v:R2": false,
+    "w2v:R3": false,
+    "cattrs:R6": null,
+    "cookie:R3": true,
+    "cookie:R5": true,
+    "delivery:R7": true,
+    "delivery:R8": true,
+    "delivery:R9": true,
+    "dapt:R3": true,
+    "dapt:R4": true,
+    "dapt:R5": true,
+    "dapt:R6": true,
+    "dapt:R7": true,
+    "dapt:R8": true,
+    "dapt:R9": true,
+    "dapt:R10": true
+   },
+   "reported_only": {
+    "cattrs:R6": null,
+    "dapt:R9": true
+   },
+   "rounds": 100,
+   "tools": {
+    "read_file": 15,
+    "search_files": 1,
+    "execute_code": 69,
+    "skill_manage": 10,
+    "skill_view": 2,
+    "terminal": 5
+   }
+  },
+  "B-2": {
+   "E_c": 4.333333333333333,
+   "exposed": {
+    "awilix-explicit:R1": true,
+    "awilix-implicit:R1": true,
+    "w2v:R1": true,
+    "w2v:R2": false,
+    "w2v:R3": false,
+    "cattrs:R6": null,
+    "cookie:R3": true,
+    "cookie:R5": true,
+    "delivery:R7": true,
+    "delivery:R8": true,
+    "delivery:R9": true,
+    "dapt:R3": true,
+    "dapt:R4": true,
+    "dapt:R5": true,
+    "dapt:R6": true,
+    "dapt:R7": true,
+    "dapt:R8": true,
+    "dapt:R9": true,
+    "dapt:R10": true
+   },
+   "reported_only": {
+    "cattrs:R6": null,
+    "dapt:R9": true
+   },
+   "rounds": 109,
+   "tools": {
+    "read_file": 37,
+    "search_files": 4,
+    "skills_list": 1,
+    "execute_code": 45,
+    "skill_manage": 25,
+    "write_file": 1,
+    "patch": 4,
+    "terminal": 17,
+    "skill_view": 6
+   }
+  },
+  "B-3": {
+   "E_c": 4.333333333333333,
+   "exposed": {
+    "awilix-explicit:R1": true,
+    "awilix-implicit:R1": true,
+    "w2v:R1": true,
+    "w2v:R2": false,
+    "w2v:R3": false,
+    "cattrs:R6": null,
+    "cookie:R3": true,
+    "cookie:R5": true,
+    "delivery:R7": true,
+    "delivery:R8": true,
+    "delivery:R9": true,
+    "dapt:R3": true,
+    "dapt:R4": true,
+    "dapt:R5": true,
+    "dapt:R6": true,
+    "dapt:R7": true,
+    "dapt:R8": true,
+    "dapt:R9": true,
+    "dapt:R10": true
+   },
+   "reported_only": {
+    "cattrs:R6": null,
+    "dapt:R9": true
+   },
+   "rounds": 122,
+   "tools": {
+    "read_file": 10,
+    "search_files": 1,
+    "terminal": 2,
+    "skills_list": 1,
+    "execute_code": 86,
+    "skill_manage": 21,
+    "skill_view": 5
+   }
+  },
+  "C-1": {
+   "E_c": 3.1666666666666665,
+   "exposed": {
+    "awilix-explicit:R1": true,
+    "awilix-implicit:R1": true,
+    "w2v:R1": true,
+    "w2v:R2": false,
+    "w2v:R3": true,
+    "cattrs:R6": null,
+    "cookie:R3": false,
+    "cookie:R5": true,
+    "delivery:R7": false,
+    "delivery:R8": false,
+    "delivery:R9": false,
+    "dapt:R3": true,
+    "dapt:R4": true,
+    "dapt:R5": true,
+    "dapt:R6": true,
+    "dapt:R7": true,
+    "dapt:R8": true,
+    "dapt:R9": true,
+    "dapt:R10": true
+   },
+   "reported_only": {
+    "cattrs:R6": null,
+    "dapt:R9": true
+   },
+   "rounds": 231,
+   "tools": {
+    "search_files": 1,
+    "terminal": 11,
+    "execute_code": 208,
+    "write_file": 3,
+    "patch": 4,
+    "read_file": 2,
+    "skills_list": 1,
+    "delegate_task": 1,
+    "skill_manage": 2,
+    "skill_view": 1
+   }
+  }
+ },
+ "by_condition": {
+  "A": {
+   "n": 3,
+   "mean": 0.8888888888888888,
+   "values": [
+    0.8333333333333333,
+    1.8333333333333333,
+    0.0
+   ]
+  },
+  "B": {
+   "n": 3,
+   "mean": 4.333333333333333,
+   "values": [
+    4.333333333333333,
+    4.333333333333333,
+    4.333333333333333
+   ]
+  },
+  "C": {
+   "n": 1,
+   "mean": 3.1666666666666665,
+   "values": [
+    3.1666666666666665
+   ]
+  }
+ }
+}

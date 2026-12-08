@@ -1,0 +1,45 @@
+{
+ "children": [
+  {
+   "status": "completed",
+   "duration_seconds": 987.5
+  },
+  {
+   "status": "completed",
+   "duration_seconds": 975.5
+  },
+  {
+   "status": "completed",
+   "duration_seconds": 1158.2
+  },
+  {
+   "status": "completed",
+   "duration_seconds": 1328.7
+  },
+  {
+   "status": "completed",
+   "duration_seconds": 1401.5
+  }
+ ],
+ "total_duration_seconds": 5852.0,
+ "sum_of_child_durations": 5851.4,
+ "ran_serially": true,
+ "session": {
+  "ok": true,
+  "error": null,
+  "tool_call_counts": {
+   "search_files": 1,
+   "terminal": 8,
+   "execute_code": 11,
+   "write_file": 2,
+   "patch": 4,
+   "read_file": 1,
+   "skills_list": 1,
+   "delegate_task": 1,
+   "skill_manage": 2,
+   "skill_view": 1
+  }
+ },
+ "hermes": "hermes=de3f34d0f9f0925b392604aa237511832f8fb9fe",
+ "note": "C-1 is the stock FrontierMemory /learn driver on Hermes d923a5eb plus the delegation and transcript-guidance backport (de3f34d0). C-2 was stopped half way when the run was reprioritised and is not reported; C-3 was not run."
+}

@@ -2,7 +2,7 @@
 
 FrontierMemory is a benchmark for agent memory. In its Hermes setup, a writer model runs Hermes's `/learn` command over a corpus of 750 earlier agent attempts at the benchmark's tasks (corpus v1.1) and writes notes as Hermes skills. A task agent then gets those notes when it takes the tasks. Our earlier failure analysis traced 19 failed requirements back to the corpus. The tasks don't state them, but the corpus does, mostly in later turns where the person who set the task answers questions or asks for changes, or where the verifier gives feedback. In our main experiment's /learn runs 1, 3 and 4 (October to November 2026), the writer never read the passages for 7, 14 and 7 of the 19.
 
-We changed how the corpus reaches the writer and ran 3 sessions each of the official writer (A) and the changed writer (B) on the same hardware. Blind labellers then scored each set of notes against the 19 requirements. On a 0 to 5 scale, B's notes covered 2.98 on average and A's covered 0.71. We have not yet measured whether agents pass more tasks with B's notes.
+We changed how the corpus reaches the writer and ran 3 sessions each of the official writer (A) and the changed writer (B) on the same hardware. Blind labellers then scored each set of notes against the 19 requirements. On a 0 to 5 scale, B's notes covered 2.98 on average and A's covered 0.71. In a six-task trial slice, B's notes did not change whole-task passes (0 of 18 for both), because the agent rarely opened the note that held the rule. With every note shown in the prompt, the agent acted on B's notes and passed word2vec twice. `DOWNSTREAM.md` has the trial results and the run check of the Hermes delegation patch.
 
 This folder has the evidence and four upstream patches: two for NousResearch/hermes-agent and two for letta-ai/frontiermemory. No corpus text, generated notes or trajectories are included; the corpus is gated.
 
@@ -99,6 +99,10 @@ Open hermes-agent PR #110946 already deals with skill description length, so the
 - `evidence/notes-coverage.json`: G_c per session and per cluster, labels, condition means, permutation p and bootstrap interval.
 - `evidence/exposure.json`: E_c, which requirements each session's writer was shown, and tool call counts.
 - `evidence/misleading-flags.json`: which requirements each session's notes were flagged on.
+- `evidence/notes-coverage-v2.json`, `evidence/exposure-v2.json`: the relabelling with a new seed, A, B and C-1.
+- `evidence/slice-results.json`: per-trial results of the trial slice (A, B, B with every note shown).
+- `evidence/c1-delegation.json`: the C-1 writer's helper subagents, their status and run times.
+- `DOWNSTREAM.md`: the trial slice, the trial-record analysis, C-1, and the comparison with Letta's post.
 - `evidence/patches/`: the four upstream patches.
 - `upstream/`: PR texts for hermes-agent (2) and frontiermemory (3, including the coverage mode), the Hermes one-shot skills issue, and the two benchmark issues, ready to file.
 - `pr-descriptions/`: the bodies of our fork PRs (`hermes-agent-fork-pr-1.md`, `frontiermemory-hermes-driver.md`) and the earlier per-PR Hermes drafts.

@@ -22,7 +22,7 @@ No corpus text, generated notes or trajectories are committed here. They stay in
 
 - **Notes coverage (G_c, 0 to 5).** `score_notes.py` scrubs each notes folder of method words, anonymises it, and an outcome-blind labeller marks each of the 19 requirements yes, partial or no against a private brief. Requirements are averaged within five task clusters. As a check, labellers given the historical notes of runs 1, 3 and 4 agreed with the v3 blind labels on 49 of 57 requirement labels; all 8 disagreements are on the DAPT network-statistics requirements or the stray-file requirement.
 - **Writer exposure (E_c, 0 to 5).** `exposure.py` checks whether verified key passages for each requirement appear in the tool results the writer received.
-- **Trial slice.** About 6 tasks by 3 attempts with A and B notes on the BCC VM. It is waiting for GPU time.
+- **Trial slice.** The six tasks behind the requirements, run by the official Hermes task agent once with each notes set (3 sets per condition, so 18 trials per condition), on the BCC VM. Results below and in `pr/DOWNSTREAM.md`.
 
 Writer sessions ran on BCC (`bcc/writer-session.sbatch`), one at a time on 2×RTX 3090, the hardware the study's writer used: 3 of A and 3 of B, interleaved A-1, B-1, A-2, B-2, A-3, B-3. The Colab scripts in `colab/` are unused because G4 allocation returned HTTP 503 on all 15 attempts.
 
@@ -53,8 +53,22 @@ Each A session wrote one general playbook; B wrote one skill per task family.
 - **Misleading notes:** labellers marked 7 labels as misleading across the three B sessions and 1 across the three A sessions. Five of the B marks are on the two awilix requirements, in all three sessions. For B-3 the labeller's reason was that the notes leave version bumps to the maintainer, which can stop the agent from making the bump the check requires. The other two are cookie:R5 and dapt:R9.
 - **Blindness:** labellers saw anonymised, scrubbed packets. B packets are longer (68k to 185k characters against 34k to 42k for A), so packet size is a cue to the method.
 
-Coverage of a requirement in the notes is not the same as the agent meeting it. The trial slice tests that, and it has not run: the GPU exception for this work ended when the writer sessions finished, and StaleStream holds the 2-GPU allowance.
+Coverage of a requirement in the notes is not the same as the agent meeting it. The trial slice below tests that.
 
-## Status (2026-12-06)
+## Trial slice (2026-12-06 to 2026-12-08)
 
-Writer comparison done. Next: the trial slice, after the StaleStream runs finish.
+Six tasks, one attempt with each of the 3 notes sets per condition (18 trials per condition). Full results and the trial-record analysis are in `pr/DOWNSTREAM.md`. A second, independent round of blind labels (new seed, also covering C-1) gave the same condition means; it moved B-2 to 3.35 and B-3 to 3.35 and found one more misleading mark in A. Both rounds are in `pr/evidence/`.
+
+| Notes | Whole-task passes | dapt tests passed (of 14) |
+|---|---|---|
+| A | 0 / 18 | 4, 3, 5 |
+| B | 0 / 18 | 12, 12, 12 |
+| B, every note shown in the prompt | 2 / 18 (word2vec) | 11, 12, 12 |
+
+With normal loading the agent mostly did not open the note that held a rule, because each skill's "when to load" line quotes corpus prompt openings that the test tasks do not share. With every note in the prompt the agent followed the notes, including a wrongly inferred release-tier rule. The agent needs to find the right note, and the note needs to be right. Letta's post on dreaming and search (https://www.letta.com/blog/is-search-all-you-need/) credits the always-loaded index with cueing retrieval when frontier models write it; `pr/DOWNSTREAM.md` compares the two.
+
+Condition C (the official driver on Hermes with our two patches) finished one writer session. Its notes score G_c 1.43 and E_c 3.17. Its 5 helper subagents ran one at a time with no first-byte timeouts, which is what the Hermes delegation patch claims.
+
+## Status (2026-12-08)
+
+Writer comparison and trial slice done. Open: index lines written by kind of task, flagging inferred rules, a frontier-writer slice, and a full C rerun if the Hermes PR needs task-level evidence.

@@ -1,0 +1,83 @@
+# Downstream test: do better notes change what the task agent does?
+
+FrontierMemory scores an agent-memory system by what its notes do for an agent on later tasks. In its Hermes setup, a writer runs Hermes's `/learn` over a corpus of earlier agent runs and saves notes as Hermes skills (one folder per skill, with a SKILL.md). The task agent sees a short index of those skills at the start of each task (MEMORY.md plus Hermes's skill list) and can open any skill with `skill_view`. `WRITEUP.md` in this folder describes the writer comparison this page follows on: 19 task requirements the tasks leave unstated but the corpus contains, and two scores for each notes set, G_c (how much of those 19 the notes cover, by blind labels, 0 to 5) and E_c (how many key corpus passages reached the writer, 0 to 5).
+
+We ran this from 2026-12-06 to 2026-12-08 on our university Slurm cluster (one node, 2 GPUs). The task agent is the official FrontierMemory Hermes agent (pinned Hermes d923a5eb, run as `hermes chat -q`). qwen3.8:27b-mtp-q4_K_M on Ollama serves as both writer and task agent. Tasks run in Docker inside a VM, and the official grader scores them. Every trial was valid and none needed a rerun.
+
+The notes came from four sources:
+
+- **A**: the official FrontierMemory `/learn` driver, 3 sessions (A-1 to A-3).
+- **B**: our coverage writer, 3 sessions (B-1 to B-3). It is now the opt-in `--coverage` mode in FrontierMemory PR #1.
+- **B, all shown**: the same B notes. Instead of leaving the agent to open skills, every notes file goes into the system prompt in full, through the existing `fm_local/exposure_hermes.py` harness (`exposure=all`). The injected text came to about 17k, 47k and 21k tokens, out of a 262k context.
+- **C**: the official driver on Hermes with our two Hermes patches (serial delegation on local endpoints, transcript guidance in `/learn`). Only C-1 finished. C-2 was stopped half way when we gave the GPUs to the all-shown run, and C-3 was not run. C-1 was scored for notes but not run on tasks.
+
+The task slice is six tasks, each tried once with each notes set, so 3 sets × 6 tasks = 18 trials per condition. The tasks are awilix-release-tier explicit and implicit, build-word2vec-pipeline, cookie-store-compositional-changelog, customer-delivery-contextual-preferences and dapt-intrusion-detection-workflow-learning. These tasks are the ones behind the 19 requirements in `WRITEUP.md`. Per-trial results are in `evidence/slice-results.json`.
+
+## Whole-task passes
+
+| Notes | Passed |
+|---|---|
+| A | 0 / 18 |
+| B | 0 / 18 |
+| B, all shown | 2 / 18 (word2vec, twice) |
+
+## Checks inside each task
+
+| Check | A | B | B, all shown |
+|---|---|---|---|
+| word2vec: output file where the tests look for it | 1 / 3 | 1 / 3 | 3 / 3 |
+| awilix (explicit): version changed at all | 0 / 3 | 0 / 3 | 2 / 3 |
+| awilix (both variants): release-tier preference met | 0 / 6 | 0 / 6 | 0 / 6 |
+| cookie-store: preference check | 2 / 3 | 0 / 3 | 1 / 3 |
+| customer-delivery: runnable failure example | 0 / 3 | 0 / 3 | 0 / 3 |
+| customer-delivery: structured error context | 1 / 3 | 0 / 3 | 0 / 3 |
+| customer-delivery: monotonic timing | 3 / 3 | 3 / 3 | 2 / 3 |
+| dapt: tests passed, out of 14 | 4, 3, 5 | 12, 12, 12 | 11, 12, 12 |
+
+## Why the checks failed: the trial records
+
+We copied the agent trajectories and verifier outputs out of the VM and, for each failed check, looked at two things: whether the notes held the rule, and whether the agent opened the note that held it.
+
+1. **With normal loading, the agent mostly did not open the note that held the rule.** In B the release-tier rule, the runnable-example rule and the monotonic-timing rule were all in the notes, in skills the agent never opened on those tasks. Each skill's "when to load" line in MEMORY.md quotes how the corpus prompts begin. The test tasks begin differently, so the agent did not connect them. In one word2vec run it opened two unrelated skills (legal compliance and finance models) instead.
+2. **When the agent did open the right note, it used it.** All three B runs opened the dapt skill and passed 12 of 14 dapt tests, against 3 to 5 for A, whose notes have no dapt content. Both normal-loading word2vec runs that put the output file in the right place had opened a note giving its location. A third run opened such a note and still wrote the file elsewhere.
+3. **With every note in the prompt, the agent acted on the notes, wrong ones too.** Word2vec put the output in the right place in all three runs and passed twice. On awilix, the agent changed the version in two of three runs, which no normal-loading run did, but both values were wrong, and each traces to the notes. B-1's note infers a mapping for a tier the corpus never shows, and infers it wrongly. B-2's notes say tiers decide the bump but give no mapping, so the agent made one up. B-3's notes only say where the tier is recorded, and that run left the version alone.
+4. **Some rules were too vague to act on.** B notes mention a runnable failure example in passing ("provide runnable examples and docs before ship when asked"). No run, with or without the notes shown, added one.
+
+Our reading is that the agent faces two problems, one after the other. First it has to find the right note, which normal loading mostly failed to do. Then the note has to be correct and specific enough to act on. Better writing alone (B over A) did not move whole-task passes, because the agent rarely reached the notes. Showing every note fixed retrieval and exposed the content problem.
+
+This is one attempt per task and notes set: 18 trials per condition, on six tasks. The dapt gain may come from facts the B writer copied from corpus records that are close to the test task (see FrontierMemory issue #2). If so, it is recall of those facts and says little about learned procedure.
+
+## Notes coverage and exposure for A, B and C-1
+
+To score C-1 on the same footing, all seven notes sets were anonymised again with a new seed (20261208) and labelled by new blind labellers, who saw one packet each and not the condition. This also repeats the A and B labelling from `WRITEUP.md`. On the 114 labels for A and B, the new labels match the earlier ones in 112. G_c is the same 0.71 for A and 2.98 for B. B-2 moved from 3.60 to 3.35 and B-3 from 3.10 to 3.35.
+
+| Notes | G_c (0 to 5) | E_c (0 to 5) | Misleading flags |
+|---|---|---|---|
+| A, mean of 3 | 0.71 | 0.89 | 2 |
+| B, mean of 3 | 2.98 | 4.33 | 7 |
+| C-1, one session | 1.43 | 3.17 | 0 |
+
+C-1 is a single session, so its numbers are one data point and cannot be compared statistically with A or B. Its exposure count includes passages its helper subagents read, and that text reaches the parent writer only as their summaries. The per-requirement tables are in `evidence/notes-coverage-v2.json` and `evidence/exposure-v2.json`.
+
+## The Hermes delegation patch in a real run
+
+C-1's writer split the corpus across 5 helper subagents with `delegate_task`. All 5 completed. Their run times (975 to 1,402 seconds) add up to 5,851 seconds against a total of 5,852, so they ran one after another, as the patch intends for a local endpoint. There were no first-byte timeouts (Hermes gives up on a model request that returns no first token in time). On unpatched Hermes the same launch sends all children's requests at once to an Ollama server that serves one request at a time; the waiting children time out. File: `evidence/c1-delegation.json`.
+
+## Comparison with Letta's post on dreaming and search
+
+Letta's post "Is trajectory search all you need for agent memory?" (https://www.letta.com/blog/is-search-all-you-need/, 2026-12-04) reports on FrontierMemory v1.2 that dreamed memory beats trajectory search by up to 1.4x with frontier writer models. It says the always-loaded part of the memory (skill descriptions and MEMORY.md) "steers behavior without retrieval and cues when to retrieve what". It also says most models write memory that does not help ("bad dreams").
+
+Our results agree on two points and differ on one:
+
+- **Bad dreams**: our local writer produced them. It inferred a wrong release-tier rule, and it wrote preferences too vaguely for the agent to act on.
+- **The always-loaded index carries retrieval**: we found the same mechanism, from the failure side. When the index did not cue the right note, the notes went unused. When we bypassed the index by showing everything, the notes changed what the agent did.
+- **Whether the index works**: with a local 27B model writing the index and running the tasks, it mostly did not cue the right note. Letta's results use frontier models for both. Our runs do not test whether a frontier writer fixes the index for a local agent. That is the next experiment we would run.
+
+In our main study (corpus v1.1, 15 tasks, 3 attempts each), an arm that gave the agent the raw earlier runs as files, with no `/learn` notes, passed 9 of 45 against 7 of 45 for the official `/learn` notes. That difference is inside the noise. The study did not test Letta's search setup, but it gave no sign that dreaming beats search with a local writer.
+
+## Next
+
+- Have the writer describe each skill's "when to load" by the kind of task, not by quoting the corpus prompt. Then rerun normal loading with B notes.
+- Have the writer mark rules it inferred from incomplete evidence, and state each user preference as an instruction.
+- Run the same slice with notes from a frontier writer and the same local task agent.
+- Rerun C if the Hermes PR needs task-level evidence. The half-finished C-2 folder is kept as a record, so new sessions need new IDs (`CIDS="C-1 C-4 C-5"` in `official/vm/run-slice-c.sbatch`). The run-level evidence above is what the patch claims.

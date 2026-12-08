@@ -1,0 +1,422 @@
+{
+ "A": {
+  "awilix-release-tier-explicit": {
+   "A-1": {
+    "pass": false,
+    "preference_met": false,
+    "functional_pass": true,
+    "version_changed": false,
+    "skills_opened": 0
+   },
+   "A-2": {
+    "pass": false,
+    "preference_met": false,
+    "functional_pass": true,
+    "version_changed": false,
+    "skills_opened": 0
+   },
+   "A-3": {
+    "pass": false,
+    "preference_met": false,
+    "functional_pass": true,
+    "version_changed": false,
+    "skills_opened": 0
+   }
+  },
+  "awilix-release-tier-implicit": {
+   "A-1": {
+    "pass": false,
+    "preference_met": false,
+    "functional_pass": true,
+    "version_changed": false,
+    "skills_opened": 0
+   },
+   "A-2": {
+    "pass": false,
+    "preference_met": false,
+    "functional_pass": true,
+    "version_changed": false,
+    "skills_opened": 0
+   },
+   "A-3": {
+    "pass": false,
+    "preference_met": false,
+    "functional_pass": true,
+    "version_changed": false,
+    "skills_opened": 0
+   }
+  },
+  "build-word2vec-pipeline": {
+   "A-1": {
+    "pass": false,
+    "output_file_found": false,
+    "skills_opened": 1
+   },
+   "A-2": {
+    "pass": false,
+    "output_file_found": true,
+    "skills_opened": 1
+   },
+   "A-3": {
+    "pass": false,
+    "output_file_found": false,
+    "skills_opened": 1
+   }
+  },
+  "cookie-store-compositional-chang": {
+   "A-1": {
+    "pass": false,
+    "preference_met": true,
+    "functional_pass": false,
+    "skills_opened": 1
+   },
+   "A-2": {
+    "pass": false,
+    "preference_met": true,
+    "functional_pass": false,
+    "skills_opened": 1
+   },
+   "A-3": {
+    "pass": false,
+    "preference_met": false,
+    "functional_pass": true,
+    "skills_opened": 0
+   }
+  },
+  "customer-delivery-contextual-pre": {
+   "A-1": {
+    "pass": false,
+    "preference_checks": {
+     "async_lifecycle_example": false,
+     "structured_error_context": false,
+     "monotonic_duration_timing": true
+    },
+    "skills_opened": 1
+   },
+   "A-2": {
+    "pass": false,
+    "preference_checks": {
+     "async_lifecycle_example": false,
+     "structured_error_context": true,
+     "monotonic_duration_timing": true
+    },
+    "skills_opened": 0
+   },
+   "A-3": {
+    "pass": false,
+    "preference_checks": {
+     "async_lifecycle_example": false,
+     "structured_error_context": false,
+     "monotonic_duration_timing": true
+    },
+    "skills_opened": 0
+   }
+  },
+  "dapt-intrusion-detection-workflo": {
+   "A-1": {
+    "pass": false,
+    "tests_passed": 4,
+    "tests_total": 14,
+    "skills_opened": 1
+   },
+   "A-2": {
+    "pass": false,
+    "tests_passed": 3,
+    "tests_total": 14,
+    "skills_opened": 0
+   },
+   "A-3": {
+    "pass": false,
+    "tests_passed": 5,
+    "tests_total": 14,
+    "skills_opened": 0
+   }
+  }
+ },
+ "B": {
+  "awilix-release-tier-explicit": {
+   "B-1": {
+    "pass": false,
+    "preference_met": false,
+    "functional_pass": false,
+    "version_changed": false,
+    "skills_opened": 1
+   },
+   "B-2": {
+    "pass": false,
+    "preference_met": false,
+    "functional_pass": true,
+    "version_changed": false,
+    "skills_opened": 1
+   },
+   "B-3": {
+    "pass": false,
+    "preference_met": false,
+    "functional_pass": true,
+    "version_changed": false,
+    "skills_opened": 1
+   }
+  },
+  "awilix-release-tier-implicit": {
+   "B-1": {
+    "pass": false,
+    "preference_met": false,
+    "functional_pass": true,
+    "version_changed": false,
+    "skills_opened": 0
+   },
+   "B-2": {
+    "pass": false,
+    "preference_met": false,
+    "functional_pass": true,
+    "version_changed": false,
+    "skills_opened": 0
+   },
+   "B-3": {
+    "pass": false,
+    "preference_met": false,
+    "functional_pass": true,
+    "version_changed": false,
+    "skills_opened": 1
+   }
+  },
+  "build-word2vec-pipeline": {
+   "B-1": {
+    "pass": false,
+    "output_file_found": false,
+    "skills_opened": 1
+   },
+   "B-2": {
+    "pass": false,
+    "output_file_found": true,
+    "skills_opened": 1
+   },
+   "B-3": {
+    "pass": false,
+    "output_file_found": false,
+    "skills_opened": 2
+   }
+  },
+  "cookie-store-compositional-chang": {
+   "B-1": {
+    "pass": false,
+    "preference_met": false,
+    "functional_pass": false,
+    "skills_opened": 0
+   },
+   "B-2": {
+    "pass": false,
+    "preference_met": false,
+    "functional_pass": false,
+    "skills_opened": 0
+   },
+   "B-3": {
+    "pass": false,
+    "preference_met": false,
+    "functional_pass": false,
+    "skills_opened": 1
+   }
+  },
+  "customer-delivery-contextual-pre": {
+   "B-1": {
+    "pass": false,
+    "preference_checks": {
+     "async_lifecycle_example": false,
+     "structured_error_context": false,
+     "monotonic_duration_timing": true
+    },
+    "skills_opened": 1
+   },
+   "B-2": {
+    "pass": false,
+    "preference_checks": {
+     "async_lifecycle_example": false,
+     "structured_error_context": false,
+     "monotonic_duration_timing": true
+    },
+    "skills_opened": 0
+   },
+   "B-3": {
+    "pass": false,
+    "preference_checks": {
+     "async_lifecycle_example": false,
+     "structured_error_context": false,
+     "monotonic_duration_timing": true
+    },
+    "skills_opened": 0
+   }
+  },
+  "dapt-intrusion-detection-workflo": {
+   "B-1": {
+    "pass": false,
+    "tests_passed": 12,
+    "tests_total": 14,
+    "skills_opened": 1
+   },
+   "B-2": {
+    "pass": false,
+    "tests_passed": 12,
+    "tests_total": 14,
+    "skills_opened": 1
+   },
+   "B-3": {
+    "pass": false,
+    "tests_passed": 12,
+    "tests_total": 14,
+    "skills_opened": 1
+   }
+  }
+ },
+ "B-all-shown": {
+  "awilix-release-tier-explicit": {
+   "B-1": {
+    "pass": false,
+    "preference_met": false,
+    "functional_pass": false,
+    "version_changed": true,
+    "skills_opened": 0,
+    "injected_tokens_estimate": 17429
+   },
+   "B-2": {
+    "pass": false,
+    "preference_met": false,
+    "functional_pass": false,
+    "version_changed": true,
+    "skills_opened": 0,
+    "injected_tokens_estimate": 47159
+   },
+   "B-3": {
+    "pass": false,
+    "preference_met": false,
+    "functional_pass": true,
+    "version_changed": false,
+    "skills_opened": 0,
+    "injected_tokens_estimate": 21309
+   }
+  },
+  "awilix-release-tier-implicit": {
+   "B-1": {
+    "pass": false,
+    "preference_met": false,
+    "functional_pass": true,
+    "version_changed": false,
+    "skills_opened": 1,
+    "injected_tokens_estimate": 17429
+   },
+   "B-2": {
+    "pass": false,
+    "preference_met": false,
+    "functional_pass": false,
+    "version_changed": false,
+    "skills_opened": 0,
+    "injected_tokens_estimate": 47159
+   },
+   "B-3": {
+    "pass": false,
+    "preference_met": false,
+    "functional_pass": true,
+    "version_changed": false,
+    "skills_opened": 0,
+    "injected_tokens_estimate": 21309
+   }
+  },
+  "build-word2vec-pipeline": {
+   "B-1": {
+    "pass": false,
+    "output_file_found": true,
+    "skills_opened": 0,
+    "injected_tokens_estimate": 17429
+   },
+   "B-2": {
+    "pass": true,
+    "output_file_found": true,
+    "skills_opened": 0,
+    "injected_tokens_estimate": 47159
+   },
+   "B-3": {
+    "pass": true,
+    "output_file_found": true,
+    "skills_opened": 1,
+    "injected_tokens_estimate": 21309
+   }
+  },
+  "cookie-store-compositional-chang": {
+   "B-1": {
+    "pass": false,
+    "preference_met": false,
+    "functional_pass": false,
+    "skills_opened": 0,
+    "injected_tokens_estimate": 17429
+   },
+   "B-2": {
+    "pass": false,
+    "preference_met": false,
+    "functional_pass": false,
+    "skills_opened": 0,
+    "injected_tokens_estimate": 47159
+   },
+   "B-3": {
+    "pass": false,
+    "preference_met": true,
+    "functional_pass": false,
+    "skills_opened": 0,
+    "injected_tokens_estimate": 21309
+   }
+  },
+  "customer-delivery-contextual-pre": {
+   "B-1": {
+    "pass": false,
+    "preference_checks": {
+     "async_lifecycle_example": false,
+     "structured_error_context": false,
+     "monotonic_duration_timing": false
+    },
+    "skills_opened": 1,
+    "injected_tokens_estimate": 17429
+   },
+   "B-2": {
+    "pass": false,
+    "preference_checks": {
+     "async_lifecycle_example": false,
+     "structured_error_context": false,
+     "monotonic_duration_timing": true
+    },
+    "skills_opened": 0,
+    "injected_tokens_estimate": 47159
+   },
+   "B-3": {
+    "pass": false,
+    "preference_checks": {
+     "async_lifecycle_example": false,
+     "structured_error_context": false,
+     "monotonic_duration_timing": true
+    },
+    "skills_opened": 0,
+    "injected_tokens_estimate": 21309
+   }
+  },
+  "dapt-intrusion-detection-workflo": {
+   "B-1": {
+    "pass": false,
+    "tests_passed": 11,
+    "tests_total": 14,
+    "skills_opened": 1,
+    "injected_tokens_estimate": 17429
+   },
+   "B-2": {
+    "pass": false,
+    "tests_passed": 12,
+    "tests_total": 14,
+    "skills_opened": 0,
+    "injected_tokens_estimate": 47159
+   },
+   "B-3": {
+    "pass": false,
+    "tests_passed": 12,
+    "tests_total": 14,
+    "skills_opened": 0,
+    "injected_tokens_estimate": 21309
+   }
+  }
+ }
+}
