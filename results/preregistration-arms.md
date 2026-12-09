@@ -277,3 +277,23 @@ Also reported: tool calls per trial by tool, and the share of trials that search
 
 **Order and time.** search, control2, searchnotes, each with its end-to-end trial first, in one held job after StaleStream's
 job 335341 (agreed with the StaleStream advisor session, Dec 8). About 60 h. Not part of any submission.
+
+## Amendment B8 (2026-12-09 10:00, during the search set, before its result)
+
+**What happened.** The local model server stopped serving at 22:54:15 on Dec 8 (Pacific; the last completed call). Every
+later call waited its full 15 minutes and was cut, with the model idle, until I found the stall at 09:50 on Dec 9. I stopped
+the Ollama process tree and started an identical server (same image, binds, environment and port 47619) in a detached GPU
+step of the same job, as in D122; the relay, VM and running set were untouched. The first call after the restart was served
+at 09:54:37. The cause is not known. The overnight check-in that should have caught it had died with its session.
+
+**Rule, the B3 rule again, fixed before the search set's result.**
+- Every search trial whose agent ran at any time in the window 2026-12-08 22:54:15 to 2026-12-09 09:54:40 (Pacific,
+  `official/vm/serving-incidents-b8.json`) is an infrastructure casualty. It is set aside (kept, in
+  `fm-tasks-arm-search.incident-b8/`) and rerun, **whatever its result**, through the same resume path as the official
+  no-reward rerun. At the time of writing that is 10 trials, every one ended AgentTimeoutError and none passed.
+- Serving faults inside that window, and only those, are excused (`check-serving.py --incidents`). The rerun itself must
+  pass the normal serving, arm and trial checks with nothing excused.
+- The search set's own end-of-set check stays strict, so the driver stops there as designed. A recovery job
+  (`official/vm/run-recover-b8.sbatch` running `official/vm/next-recover-b8.sh`, queued behind the running job so the GPUs
+  are not released) applies this rule, then continues with control2 and searchnotes through `next-study-7.sh`. Any other
+  stop reason: it does nothing.
