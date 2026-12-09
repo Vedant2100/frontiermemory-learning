@@ -1,1 +1,14 @@
-[{"id": "b8-search-stall", "start": "2026-12-08T22:54:15-08:00", "end": "2026-12-09T09:54:40-08:00", "why": "Ollama served no completion from 22:54:15 (last 200) until the server was restarted by hand on the same port at 09:53 and answered at 09:54:37 (arms amendment B8)"}]
+[
+ {
+  "id": "b8-search-stall",
+  "start": "2026-12-08T22:54:15-08:00",
+  "end": "2026-12-09T09:54:40-08:00",
+  "why": "Ollama served no completion from 22:54:15 (last 200) until the server was restarted by hand on the same port at 09:53 and answered at 09:54:37 (arms amendment B8)"
+ },
+ {
+  "id": "b8-restart-step-lost",
+  "start": "2026-12-09T10:40:28-08:00",
+  "end": "2026-12-09T10:48:32-08:00",
+  "why": "the hand-started Ollama step (335495.8) was killed at 10:43:25 with the shell that launched it; restarted identically under tmux, first call served at 10:48:32 (arms amendment B8, addendum)"
+ }
+]

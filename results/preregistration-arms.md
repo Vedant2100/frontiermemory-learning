@@ -297,3 +297,9 @@ at 09:54:37. The cause is not known. The overnight check-in that should have cau
   (`official/vm/run-recover-b8.sbatch` running `official/vm/next-recover-b8.sh`, queued behind the running job so the GPUs
   are not released) applies this rule, then continues with control2 and searchnotes through `next-study-7.sh`. Any other
   stop reason: it does nothing.
+
+**B8 addendum (2026-12-09 11:00, same set, before its result).** The replacement server ran as a step launched from my
+shell; that step was killed at 10:43:25 when the shell was cleaned up, and calls were refused until an identical server,
+now launched from a tmux session so it outlives the shell, served its first call at 10:48:32. A second window,
+10:40:28 (last completed call) to 10:48:32, is added to `serving-incidents-b8.json` under the same rule: every search
+trial whose agent ran in it is set aside and rerun whatever its result, and only faults inside it are excused.
