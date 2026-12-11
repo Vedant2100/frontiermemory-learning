@@ -17,11 +17,16 @@ step() { echo; echo "=== $(date +%m-%d\ %H:%M:%S) $*"; }
 gpus_free() { for _ in $(seq 1 12); do u=$(nvidia-smi --query-gpu=memory.used --format=csv,noheader,nounits | sort -n | tail -1); [ "$u" -lt 1000 ] && return 0; pkill -u "$USER" -x ollama; sleep 5; done; return 1; }
 hold() { step "B8 recovery: HOLD: $*"; echo "$(date) B8 recovery: $*" > official/vm/STUDY_STOPPED; exit 0; }
 
-grep -qs "arm-search: serving check failed\|arm-search: trial check failed" official/vm/STUDY_STOPPED || {
+grep -qs "arm-search: serving check failed\|arm-search: trial check failed\|B8 recovery: search serving faults outside the B8 window" official/vm/STUDY_STOPPED || {  # the last: its own Dec 9 hold, cleared by addendum 2
   step "B8 recovery: not the expected stop ($(cat official/vm/STUDY_STOPPED 2>/dev/null)); nothing done"; exit 0; }
 step "B8 recovery: the search set stopped as expected; re-checking it with only the B8 window left out"
 python3 official/vm/check-serving.py "$OLD" "$S0" "$R0" --incidents "$INC" | tee -a "$LOGF"
 [ "${PIPESTATUS[0]}" = 0 ] || hold "search serving faults outside the B8 window"
+[ -f official/vm/REGRADE_B8_OK ] || hold "the APEX regrade (regrade-b8.sbatch, addendum 2) has not passed"
+code=$(curl -s -o /dev/null -w '%{http_code}' -m 60 https://api.anthropic.com/v1/messages -H "x-api-key: $(cat "$HOME/.config/frontiermemory/anthropic-api-key")" \
+  -H 'anthropic-version: 2023-06-01' -H 'content-type: application/json' -d '{"model":"claude-opus-5-5","max_tokens":1,"messages":[{"role":"user","content":"ok"}]}')
+[ "$code" = 200 ] || hold "grader key check returned HTTP $code"
+step "B8 recovery: APEX regrade passed and the grader key answers 200"
 
 T=$(python3 - "$RES/summary-$JOB.jsonl" "$INC" <<'PY'
 import datetime as dt, json, sys

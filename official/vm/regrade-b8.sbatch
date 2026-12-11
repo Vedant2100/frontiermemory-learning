@@ -1,0 +1,62 @@
+#!/bin/bash
+# B8 addendum 2: regrade the APEX search trials whose judge errored (dead grader key) and that are not set aside under B8.
+# Verifier only (harbor trials regrade, as in D81); agents are not rerun. The original trial dirs are kept unchanged in
+# fm-tasks-arm-search.judge-error/; in the set, each trial keeps its agent record and takes the new verifier/ and
+# verifier_result. Stops at the first regrade whose judge did not complete. Writes official/vm/REGRADE_B8_OK on success.
+#SBATCH --job-name=fm-regrade-b8
+#SBATCH --partition=vcggpu
+#SBATCH --nodelist=nodevcggpu02
+#SBATCH --cpus-per-task=6
+#SBATCH --mem=20G
+#SBATCH --time=04:00:00
+#SBATCH --output=official/logs/regrade-b8-%j.log
+REPO=/home/csgrad/vbork001/frontiermemory-experiment-20261024; cd "$REPO" || exit 1
+JOB=fm-tasks-arm-search; RES=$REPO/results/official; rm -f official/vm/REGRADE_B8_OK
+T=$(python3 - "$RES/summary-$JOB.jsonl" official/vm/serving-incidents-b8.json <<'PY'
+import datetime as dt, json, sys
+w = [(dt.datetime.fromisoformat(x["start"]).timestamp(), dt.datetime.fromisoformat(x["end"]).timestamp()) for x in json.load(open(sys.argv[2]))]
+ts = lambda s: dt.datetime.fromisoformat(s.replace("Z", "+00:00")).timestamp() if s else None
+for r in map(json.loads, open(sys.argv[1])):
+    a, b = ts(r.get("agent_started")), ts(r.get("agent_finished"))
+    aside = a is not None and any(a <= hi and (b is None or b >= lo) for lo, hi in w)
+    if r.get("judge_status") == "error" and not aside: print(f'{r["trial"]}:{r["task"].split("/")[-1]}')
+PY
+)
+echo "trials to regrade: $(echo $T | wc -w): $T"; [ "$(echo $T | wc -w)" = 8 ] || { echo "REGRADE_LIST_UNEXPECTED"; exit 1; }
+source official/vm/lib.sh; vm_boot 4 12G || exit 1
+G 'umask 077; cat > ~/.judge-key' < "$HOME/.config/frontiermemory/anthropic-api-key"
+"${SSH[@]}" "T='$T'; JOB=$JOB"'
+cd ~/official/frontiermemory; export PATH=$PWD/.venv/bin:$PATH JUDGE_ANTHROPIC_KEY=$(cat ~/.judge-key); set -o pipefail
+sudo mkdir -p jobs/$JOB.judge-error jobs/regrade-b8
+for x in $T; do t=${x%%:*}; task=${x#*:}; echo "### $t ($task)"
+  [ -d jobs/$JOB.judge-error/$t ] || sudo cp -a jobs/$JOB/$t jobs/$JOB.judge-error/$t || { echo REGRADE_FAILED; exit 1; }
+  sudo rm -rf jobs/regrade-b8/rg-$t
+  sudo -E env PATH=$PATH harbor trials regrade jobs/$JOB.judge-error/$t -p data/tasks-fm/$task -e docker --ve GRADING_MODEL=anthropic/claude-opus-5-5 --ve "ANTHROPIC_API_KEY=${JUDGE_ANTHROPIC_KEY}" --trial-name rg-$t -o jobs/regrade-b8 2>&1 | tail -3 | cut -c1-170
+  sudo python3 - jobs/$JOB/$t jobs/regrade-b8/rg-$t <<PY || { echo REGRADE_FAILED; exit 1; }
+import json, shutil, sys, datetime as dt
+from pathlib import Path
+orig, rg = Path(sys.argv[1]), Path(sys.argv[2])
+g = json.loads((rg / "verifier" / "grade_details.json").read_text())
+r = json.loads((rg / "result.json").read_text())
+rew = (r.get("verifier_result") or {}).get("rewards")
+print("judge", g.get("grading_run_status"), "reward", rew, "exception", (r.get("exception_info") or {}).get("exception_type"))
+if g.get("grading_run_status") != "completed" or not rew or r.get("exception_info"): sys.exit(1)
+o = json.loads((orig / "result.json").read_text())
+o["verifier_result"] = r["verifier_result"]
+o["b8_regrade"] = {"from": str(rg), "at": dt.datetime.now(dt.timezone.utc).isoformat(), "original_kept_in": f"{orig.parent.name}.judge-error/{orig.name}"}
+shutil.rmtree(orig / "verifier"); shutil.copytree(rg / "verifier", orig / "verifier")
+(orig / "result.json").write_text(json.dumps(o, indent=2))
+PY
+done
+sudo chown -R fm:fm jobs/$JOB jobs/$JOB.judge-error jobs/regrade-b8
+echo "### key not stored in regrade outputs: $(sudo grep -rlF "$JUDGE_ANTHROPIC_KEY" jobs/regrade-b8 jobs/$JOB 2>/dev/null | wc -l)"
+PYTHONPATH=$HOME/official python3 ~/official/fm_local/set_tools.py summary jobs/$JOB > ~/summary-$JOB.jsonl
+echo REGRADE_DONE' 2>&1 | sed -E 's/sk-[A-Za-z0-9_-]{8,}/sk-REDACTED/g' | tee official/logs/regrade-b8-last.txt
+grep -q "^REGRADE_DONE" official/logs/regrade-b8-last.txt && grep -q "key not stored in regrade outputs: 0" official/logs/regrade-b8-last.txt || { echo "REGRADE_B8_FAILED"; exit 1; }
+"${SCP[@]}" "fm@127.0.0.1:summary-$JOB.jsonl" "$RES/"
+"${SCP[@]}" "$REPO/official/vm/audit-set.py" fm@127.0.0.1:audit-set.py; G "cd ~/official/frontiermemory; sudo python3 ~/audit-set.py jobs/$JOB" > "$RES/audit-$JOB.txt" 2>&1
+python3 -c "
+import json,collections,sys; rows=[json.loads(l) for l in open(sys.argv[1])]
+j=collections.Counter(r.get('judge_status') for r in rows if r.get('judge_status')); print('judge', dict(j))
+sys.exit(0 if j.get('completed')==8 and j.get('error')==1 and len(rows)==45 else 1)" "$RES/summary-$JOB.jsonl" || { echo "REGRADE_B8_FAILED: summary"; exit 1; }
+date > official/vm/REGRADE_B8_OK; echo REGRADE_B8_OK

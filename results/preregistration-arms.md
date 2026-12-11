@@ -319,3 +319,7 @@ look at judge status. Both trial checks (`next-study-7.sh`, `next-recover-b8.sh`
 not complete. The 8 APEX search trials outside the windows are regraded with a working key, verifier only, by
 `harbor trials regrade` as in D81 (agents are not rerun); the ninth (DRc92Gd) is rerun under B8. No APEX search result is
 counted until its judge has completed.
+The regrade is `official/vm/regrade-b8.sbatch` (CPU only). It regrades exactly the 8 trials, stops at the first judge that
+does not complete, and writes `official/vm/REGRADE_B8_OK` only when the rebuilt summary shows 8 completed judges and the one
+set-aside error. The recovery driver now also accepts its own Dec 9 hold as the expected stop, holds unless
+`REGRADE_B8_OK` exists, and holds if a 1-token request with the grader key does not return 200 before any trial runs.
