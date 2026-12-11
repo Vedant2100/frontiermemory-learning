@@ -10,5 +10,11 @@
   "start": "2026-12-09T10:40:28-08:00",
   "end": "2026-12-09T10:48:32-08:00",
   "why": "the hand-started Ollama step (335495.8) was killed at 10:43:25 with the shell that launched it; restarted identically under tmux, first call served at 10:48:32 (arms amendment B8, addendum)"
+ },
+ {
+  "id": "b8-rerun-cold-start",
+  "start": "2026-12-11T00:04:01-08:00",
+  "end": "2026-12-11T00:04:41-08:00",
+  "why": "B8 rerun (job 337945): its fresh Ollama took 70.98 s to load the model (12.40 s on Dec 8). The first trial's two opening calls queued behind the load. The 358-token side call (body f9e8e066e842, most likely Hermes's auxiliary title call) was closed by the client at 40 s before any answer; the main call (e06654fa7a57) waited 85 s and was answered 200. The window covers that one call (B8 addendum 3)"
  }
 ]

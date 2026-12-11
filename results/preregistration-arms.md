@@ -331,3 +331,22 @@ It then held on the rerun serving check: that check read Ollama logs the set had
 variable name and fails unless all listed trials were moved. It starts the rerun's serving check at line 0 when the set opens a
 new log. It accepts its own "rerun serving check failed" hold only while all 11 window trials are still in place. Nothing about
 which trials are set aside or how they are checked has changed.
+
+**B8 addendum 3 (2026-12-11, after the rerun of the 11; written before any B7 comparison).** Recovery job 337945 set the 11
+trials aside (all 11 moved; the count was checked) and reran them from 00:00 to 04:44 on Dec 11. Its arm check passed: 45
+trials, 0 exceptions, 9 of 9 APEX judges completed. It held on its own serving check: 1 of 4 client closes did not fall at an
+agent's end. Its fresh Ollama took 70.98 s to load the model; the 335495 load had taken 12.40 s. The first rerun trial
+(apex-brightpath-market-share__m3gDVdQ, agent 00:03:39 to 00:27:28) opened with two concurrent calls that queued behind that
+load. One was a 358-token side call (body f9e8e066e842). Its size fits Hermes's auxiliary title call, but the body is not
+kept, so that is not confirmed. The client closed it at 40 s with no answer (Ollama later wrote it to a broken pipe). The
+main call (e06654fa7a57) waited 85 s and was answered 200. No other fault appears: 0 client aborts, 0 HTTP 5xx, 0 upstream
+errors, and the other 3 closes are D99 agent-end cuts. No new excuse rule is added. The one call becomes a third incident
+window in `official/vm/serving-incidents-b8.json` (b8-rerun-cold-start, 00:04:01 to 00:04:41 Dec 11). The trial whose agent
+ran during it (m3gDVdQ only) is set aside in fm-tasks-arm-search.incident-b8-cold/ whatever its result (it scored 0) and
+rerun the same way, with the rerun's own serving check and no window excused. With the window, the 337945 log checks clean
+(3 of 3 closes at an agent's end). Logs: ~/fm-extract-20261116/search-arm/serving-337945/.
+
+The driver's round 2 skips the Dec 8-9 serving re-check. That check passed in both 337676 and 337945, and it can no longer pass
+as written: its D99 excuses read the agent end times in the current summaries, and the 11 trials it excused have since been
+replaced. Round 2 accepts only the case where m3gDVdQ is the sole window trial. If that rerun's serving check fails again, the
+driver holds for the owner and goes no further.
