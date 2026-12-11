@@ -26,12 +26,13 @@ echo "trials to regrade: $(echo $LIST | wc -w): $LIST"; [ "$(echo $LIST | wc -w)
 source official/vm/lib.sh; vm_boot 4 12G || exit 1
 G 'umask 077; cat > ~/.judge-key' < "$HOME/.config/frontiermemory/anthropic-api-key"
 "${SSH[@]}" "LIST='$LIST'; JOB=$JOB"'
-cd ~/official/frontiermemory; export PATH=$PWD/.venv/bin:$PATH JUDGE_ANTHROPIC_KEY=$(cat ~/.judge-key); set -o pipefail
+cd ~/official/frontiermemory; export PATH=$PWD/.venv/bin:$PATH PYTHONPATH=$HOME/official JUDGE_ANTHROPIC_KEY=$(cat ~/.judge-key); set -o pipefail
+python3 -c "import fm_local.search_hermes" || { echo "REGRADE_FAILED: fm_local not importable"; exit 1; }
 sudo mkdir -p jobs/$JOB.judge-error jobs/regrade-b8
 for x in $LIST; do t=${x%%:*}; task=${x#*:}; echo "### $t ($task)"
   [ -d jobs/$JOB.judge-error/$t ] || sudo cp -a jobs/$JOB/$t jobs/$JOB.judge-error/$t || { echo REGRADE_FAILED; exit 1; }
   sudo rm -rf jobs/regrade-b8/rg-$t
-  sudo -E env PATH=$PATH harbor trials regrade jobs/$JOB.judge-error/$t -p data/tasks-fm/$task -e docker --ve GRADING_MODEL=anthropic/claude-opus-5-5 --ve "ANTHROPIC_API_KEY=${JUDGE_ANTHROPIC_KEY}" --trial-name rg-$t -o jobs/regrade-b8 2>&1 | tail -3 | cut -c1-170
+  sudo -E env PATH=$PATH PYTHONPATH=$PYTHONPATH harbor trials regrade jobs/$JOB.judge-error/$t -p data/tasks-fm/$task -e docker --ve GRADING_MODEL=anthropic/claude-opus-5-5 --ve "ANTHROPIC_API_KEY=${JUDGE_ANTHROPIC_KEY}" --trial-name rg-$t -o jobs/regrade-b8 2>&1 | tail -3 | cut -c1-170
   sudo python3 - jobs/$JOB/$t jobs/regrade-b8/rg-$t <<PY || { echo REGRADE_FAILED; exit 1; }
 import json, shutil, sys, datetime as dt
 from pathlib import Path
