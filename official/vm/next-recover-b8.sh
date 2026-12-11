@@ -17,7 +17,7 @@ step() { echo; echo "=== $(date +%m-%d\ %H:%M:%S) $*"; }
 gpus_free() { for _ in $(seq 1 12); do u=$(nvidia-smi --query-gpu=memory.used --format=csv,noheader,nounits | sort -n | tail -1); [ "$u" -lt 1000 ] && return 0; pkill -u "$USER" -x ollama; sleep 5; done; return 1; }
 hold() { step "B8 recovery: HOLD: $*"; echo "$(date) B8 recovery: $*" > official/vm/STUDY_STOPPED; exit 0; }
 
-grep -qs "arm-search: serving check failed\|arm-search: trial check failed\|B8 recovery: search serving faults outside the B8 window\|B8 recovery: the APEX regrade (regrade-b8.sbatch, addendum 2) has not passed\|B8 recovery: grader key check returned" official/vm/STUDY_STOPPED || {  # the last: its own Dec 9 hold, cleared by addendum 2
+grep -qs "arm-search: serving check failed\|arm-search: trial check failed\|B8 recovery: search serving faults outside the B8 window\|B8 recovery: the APEX regrade (regrade-b8.sbatch, addendum 2) has not passed\|B8 recovery: grader key check returned\|B8 recovery: rerun serving check failed" official/vm/STUDY_STOPPED || {  # the last: its own Dec 9 hold, cleared by addendum 2
   step "B8 recovery: not the expected stop ($(cat official/vm/STUDY_STOPPED 2>/dev/null)); nothing done"; exit 0; }
 step "B8 recovery: the search set stopped as expected; re-checking it with only the B8 window left out"
 python3 official/vm/check-serving.py "$OLD" "$S0" "$R0" --incidents "$INC" | tee -a "$LOGF"
@@ -28,7 +28,7 @@ code=$(curl -s -o /dev/null -w '%{http_code}' -m 60 https://api.anthropic.com/v1
 [ "$code" = 200 ] || hold "grader key check returned HTTP $code"
 step "B8 recovery: APEX regrade passed and the grader key answers 200"
 
-T=$(python3 - "$RES/summary-$JOB.jsonl" "$INC" <<'PY'
+LIST=$(python3 - "$RES/summary-$JOB.jsonl" "$INC" <<'PY'
 import datetime as dt, json, sys
 w = [(dt.datetime.fromisoformat(x["start"]).timestamp(), dt.datetime.fromisoformat(x["end"]).timestamp()) for x in json.load(open(sys.argv[2]))]
 ts = lambda s: dt.datetime.fromisoformat(s.replace("Z", "+00:00")).timestamp() if s else None
@@ -37,13 +37,16 @@ for r in map(json.loads, open(sys.argv[1])):
     if a is not None and any(a <= hi and (b is None or b >= lo) for lo, hi in w): print(r["trial"])
 PY
 ) || hold "could not read the search summary"
-step "B8 recovery: trials whose agent ran during the window: $(echo $T | wc -w) ($T)"
-if [ -n "$T" ]; then
+LIST=$(echo $LIST); N=$(echo $LIST | wc -w)  # LIST, not T: lib.sh sets T (337676 set nothing aside and its rerun ran no trial)
+step "B8 recovery: trials whose agent ran during the window: $N ($LIST)"
+# 337676 held on "rerun serving check failed" before any trial was moved or rerun; accept that hold only while all 11 are still in place
+grep -qs "B8 recovery: rerun serving check failed" official/vm/STUDY_STOPPED && [ "$N" != 11 ] && hold "rerun serving check failed (a rerun already happened: $N window trials left)"
+if [ -n "$LIST" ]; then
   ( source official/vm/lib.sh; vm_boot 4 8G || exit 1
-    G "cd ~/official/frontiermemory/jobs && sudo mkdir -p $JOB.incident-b8 && for t in $T; do sudo mv $JOB/\$t $JOB.incident-b8/; done; ls $JOB.incident-b8 | wc -l"
+    G "cd ~/official/frontiermemory/jobs && sudo mkdir -p $JOB.incident-b8 && for t in $LIST; do sudo mv $JOB/\$t $JOB.incident-b8/ || exit 1; done; n=\$(ls $JOB.incident-b8 | wc -l); echo \$n; [ \$n = $N ]"
     rc=$?; vm_stop; exit $rc ) || hold "could not set the incident trials aside"
   gpus_free || hold "GPUs not free for the rerun"
-  s0=$(wc -l < "$OLOG/server.log"); r0=$(wc -l < "$OLOG/relay.log")
+  s0=$(cat "$OLOG/server.log" 2>/dev/null | wc -l); r0=$(cat "$OLOG/relay.log" 2>/dev/null | wc -l)  # the set starts its own Ollama here; no log yet = 0
   step "B8 recovery: rerunning the set-aside trial(s) by resuming the search set"
   bash official/vm/run-arm.sh search 2>&1 | tee -a "$LOGF"
   tail -80 "$LOGF" | grep -q "ARM_CHECK_FAILED\|INDEX_SHA_MISMATCH\|INDEX_COPY_FAILED\|run-set-v1.sbatch changed" && hold "search arm check failed on the rerun"

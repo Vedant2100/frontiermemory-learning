@@ -323,3 +323,11 @@ The regrade is `official/vm/regrade-b8.sbatch` (CPU only). It regrades exactly t
 does not complete, and writes `official/vm/REGRADE_B8_OK` only when the rebuilt summary shows 8 completed judges and the one
 set-aside error. The recovery driver now also accepts its own Dec 9 hold as the expected stop, holds unless
 `REGRADE_B8_OK` exists, and holds if a 1-token request with the grader key does not return 200 before any trial runs.
+
+Recovery job 337676 (Dec 10, 23:01–23:02) passed the serving re-check, the regrade check and the key probe, and listed the
+same 11 window trials. It then set none of them aside, because `lib.sh` overwrote the driver's trial-list variable. The resume
+found no trial missing, ran nothing, and rebuilt the summary and audit from the unchanged trials, so the scores stay the same.
+It then held on the rerun serving check: that check read Ollama logs the set had not created yet. The driver now uses its own
+variable name and fails unless all listed trials were moved. It starts the rerun's serving check at line 0 when the set opens a
+new log. It accepts its own "rerun serving check failed" hold only while all 11 window trials are still in place. Nothing about
+which trials are set aside or how they are checked has changed.
