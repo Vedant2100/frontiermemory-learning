@@ -30,9 +30,13 @@ cd ~/official/frontiermemory; export PATH=$PWD/.venv/bin:$PATH PYTHONPATH=$HOME/
 python3 -c "import fm_local.search_hermes" || { echo "REGRADE_FAILED: fm_local not importable"; exit 1; }
 sudo mkdir -p jobs/$JOB.judge-error jobs/regrade-b8
 for x in $LIST; do t=${x%%:*}; task=${x#*:}; echo "### $t ($task)"
+  if sudo grep -q "\"b8_regrade\"" jobs/$JOB/$t/result.json && sudo grep -q "\"grading_run_status\": *\"completed\"" jobs/$JOB/$t/verifier/grade_details.json; then echo "already regraded and merged; not regraded again"; continue; fi
   [ -d jobs/$JOB.judge-error/$t ] || sudo cp -a jobs/$JOB/$t jobs/$JOB.judge-error/$t || { echo REGRADE_FAILED; exit 1; }
-  sudo rm -rf jobs/regrade-b8/rg-$t
-  sudo -E env PATH=$PATH PYTHONPATH=$PYTHONPATH harbor trials regrade jobs/$JOB.judge-error/$t -p data/tasks-fm/$task -e docker --ve GRADING_MODEL=anthropic/claude-opus-5-5 --ve "ANTHROPIC_API_KEY=${JUDGE_ANTHROPIC_KEY}" --trial-name rg-$t -o jobs/regrade-b8 2>&1 | tail -3 | cut -c1-170
+  for a in 1 2; do  # a second attempt only when the first produced no grade at all (e.g. docker EOF); a completed grade is never redone
+    sudo rm -rf jobs/regrade-b8/rg-$t
+    sudo -E env PATH=$PATH PYTHONPATH=$PYTHONPATH harbor trials regrade jobs/$JOB.judge-error/$t -p data/tasks-fm/$task -e docker --ve GRADING_MODEL=anthropic/claude-opus-5-5 --ve "ANTHROPIC_API_KEY=${JUDGE_ANTHROPIC_KEY}" --trial-name rg-$t -o jobs/regrade-b8 2>&1 | tail -3 | cut -c1-170
+    sudo test -f jobs/regrade-b8/rg-$t/verifier/grade_details.json && break; echo "attempt $a produced no grade"; sleep 30
+  done
   sudo python3 - jobs/$JOB/$t jobs/regrade-b8/rg-$t <<PY || { echo REGRADE_FAILED; exit 1; }
 import json, shutil, sys, datetime as dt
 from pathlib import Path
