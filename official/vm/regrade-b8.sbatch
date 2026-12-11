@@ -12,7 +12,7 @@
 #SBATCH --output=official/logs/regrade-b8-%j.log
 REPO=/home/csgrad/vbork001/frontiermemory-experiment-20261024; cd "$REPO" || exit 1
 JOB=fm-tasks-arm-search; RES=$REPO/results/official; rm -f official/vm/REGRADE_B8_OK
-T=$(python3 - "$RES/summary-$JOB.jsonl" official/vm/serving-incidents-b8.json <<'PY'
+LIST=$(python3 - "$RES/summary-$JOB.jsonl" official/vm/serving-incidents-b8.json <<'PY'
 import datetime as dt, json, sys
 w = [(dt.datetime.fromisoformat(x["start"]).timestamp(), dt.datetime.fromisoformat(x["end"]).timestamp()) for x in json.load(open(sys.argv[2]))]
 ts = lambda s: dt.datetime.fromisoformat(s.replace("Z", "+00:00")).timestamp() if s else None
@@ -22,13 +22,13 @@ for r in map(json.loads, open(sys.argv[1])):
     if r.get("judge_status") == "error" and not aside: print(f'{r["trial"]}:{r["task"].split("/")[-1]}')
 PY
 )
-echo "trials to regrade: $(echo $T | wc -w): $T"; [ "$(echo $T | wc -w)" = 8 ] || { echo "REGRADE_LIST_UNEXPECTED"; exit 1; }
+echo "trials to regrade: $(echo $LIST | wc -w): $LIST"; [ "$(echo $LIST | wc -w)" = 8 ] || { echo "REGRADE_LIST_UNEXPECTED"; exit 1; }
 source official/vm/lib.sh; vm_boot 4 12G || exit 1
 G 'umask 077; cat > ~/.judge-key' < "$HOME/.config/frontiermemory/anthropic-api-key"
-"${SSH[@]}" "T='$T'; JOB=$JOB"'
+"${SSH[@]}" "LIST='$LIST'; JOB=$JOB"'
 cd ~/official/frontiermemory; export PATH=$PWD/.venv/bin:$PATH JUDGE_ANTHROPIC_KEY=$(cat ~/.judge-key); set -o pipefail
 sudo mkdir -p jobs/$JOB.judge-error jobs/regrade-b8
-for x in $T; do t=${x%%:*}; task=${x#*:}; echo "### $t ($task)"
+for x in $LIST; do t=${x%%:*}; task=${x#*:}; echo "### $t ($task)"
   [ -d jobs/$JOB.judge-error/$t ] || sudo cp -a jobs/$JOB/$t jobs/$JOB.judge-error/$t || { echo REGRADE_FAILED; exit 1; }
   sudo rm -rf jobs/regrade-b8/rg-$t
   sudo -E env PATH=$PATH harbor trials regrade jobs/$JOB.judge-error/$t -p data/tasks-fm/$task -e docker --ve GRADING_MODEL=anthropic/claude-opus-5-5 --ve "ANTHROPIC_API_KEY=${JUDGE_ANTHROPIC_KEY}" --trial-name rg-$t -o jobs/regrade-b8 2>&1 | tail -3 | cut -c1-170
