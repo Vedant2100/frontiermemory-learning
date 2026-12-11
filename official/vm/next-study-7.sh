@@ -43,6 +43,8 @@ for k, msg in (("valid", "invalid"), ("finished", "unfinished")):
 n = sum(bool(r.get("model_unavailable")) for r in rows)
 if n: bad.append(f"{n} model_unavailable")
 j = collections.Counter(r.get("judge_status") for r in rows if r.get("judge_status"))
+n = sum(r.get("judge_status") not in (None, "completed") for r in rows)
+if n: bad.append(f"{n} judge not completed")  # B8 addendum 2: an ungraded APEX trial scores 0 but still reads as valid
 print(f"trials {len(rows)}, passed {sum(bool(r.get('passed')) for r in rows)}, judge {dict(j)}")
 print("TRIALS:", "ok" if not bad else "FAIL: " + "; ".join(bad))
 sys.exit(1 if bad else 0)

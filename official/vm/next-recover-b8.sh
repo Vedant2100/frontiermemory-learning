@@ -49,6 +49,7 @@ import json, sys
 rows = [json.loads(l) for l in open(sys.argv[1])]
 bad = [f"{len(rows)} trials"] * (len(rows) != 45) + [f"{sum(not r.get(k) for r in rows)} not {k}" for k in ("valid", "finished") if any(not r.get(k) for r in rows)]
 bad += [f"{sum(bool(r.get('model_unavailable')) for r in rows)} model_unavailable"] * any(r.get("model_unavailable") for r in rows)
+bad += [f"{sum(r.get('judge_status') not in (None, 'completed') for r in rows)} judge not completed"] * any(r.get("judge_status") not in (None, "completed") for r in rows)
 print(f"trials {len(rows)}, passed {sum(bool(r.get('passed')) for r in rows)}"); print("TRIALS:", "ok" if not bad else "FAIL: " + "; ".join(bad))
 sys.exit(1 if bad else 0)
 PY

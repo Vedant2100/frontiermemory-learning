@@ -1,9 +1,9 @@
 [
  {
   "id": "b8-search-stall",
-  "start": "2026-12-08T22:54:15-08:00",
+  "start": "2026-12-08T22:54:13-08:00",
   "end": "2026-12-09T09:54:40-08:00",
-  "why": "Ollama served no completion from 22:54:15 (last 200) until the server was restarted by hand on the same port at 09:53 and answered at 09:54:37 (arms amendment B8)"
+  "why": "Ollama served no completion from 22:54:15 (last 200) until the server was restarted by hand on the same port at 09:53 and answered at 09:54:37 (arms amendment B8); start moved from 22:54:15 to 22:54:13 (B8 addendum 2): the 22:54:15 \"200\" was the stall's first call (body 106889c2caa6, started 22:54:13), cut with no output and retried into the 15-minute waits"
  },
  {
   "id": "b8-restart-step-lost",

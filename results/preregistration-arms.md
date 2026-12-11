@@ -303,3 +303,19 @@ shell; that step was killed at 10:43:25 when the shell was cleaned up, and calls
 now launched from a tmux session so it outlives the shell, served its first call at 10:48:32. A second window,
 10:40:28 (last completed call) to 10:48:32, is added to `serving-incidents-b8.json` under the same rule: every search
 trial whose agent ran in it is set aside and rerun whatever its result, and only faults inside it are excused.
+
+**B8 addendum 2 (2026-12-10, after the search set ended; written before any B7 comparison).** The recovery job (336465)
+held on 2026-12-09 20:05 because one relay record stayed a fault with both windows left out: a client close at 22:54:13 on
+Dec 8. It is the stall's first call. Its body (sha 106889c2caa6) started at 22:54:13, Ollama logged it "200" at 22:54:15
+with no usable output, the client closed it after 1.6 s, and the same body was then retried at 22:54:28, 22:54:46 and
+23:09:51, each waiting into the 15-minute stall. The window had been opened at Ollama's last "200" line, which was this
+call, so it began 2 s late. The window now starts at 22:54:13. This only reclassifies that one record: the trials set aside
+are the same 11 either way (checked against the summary), all chosen by when their agents ran, not by result, and the
+record's trial (awilix-release-tier-explicit, vc8z2dd) was already among them.
+
+Separately, the grader key had stopped working (HTTP 401 on 2026-12-09 20:50), so all 9 APEX search trials have
+`judge=error` and a 0 reward that was never graded; every earlier set had 9 of 9 judges completed. The set check did not
+look at judge status. Both trial checks (`next-study-7.sh`, `next-recover-b8.sh`) now fail any set with a judge that did
+not complete. The 8 APEX search trials outside the windows are regraded with a working key, verifier only, by
+`harbor trials regrade` as in D81 (agents are not rerun); the ninth (DRc92Gd) is rerun under B8. No APEX search result is
+counted until its judge has completed.
