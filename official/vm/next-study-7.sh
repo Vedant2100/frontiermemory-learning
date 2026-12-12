@@ -53,7 +53,9 @@ PY
 
 run_checked() {  # $1 label, $2 summary name, $3 expected trials, rest: command
   local label=$1 name=$2 n=$3; shift 3
-  if complete "$name" "$n"; then step "$label: already complete"; return 0; fi
+  if complete "$name" "$n"; then  # B8 addendum 4: a finished set whose judges did not all complete is not complete
+    trials_ok "$name" "$n" | tee -a "$LOGF"; [ "${PIPESTATUS[0]}" = 0 ] || stop "$label: trial check failed (finished, judges not completed)"
+    step "$label: already complete"; return 0; fi
   gpus_free || stop "$label: GPUs not free"
   case "$name" in fm-smoke-*)  # D134: an uncounted test run whose job exists but never reached a summary failed earlier. Resuming a
     # finished trial sends no traffic and fails the serving check (D124, D129, D133), so set it aside, kept, and run a fresh one.

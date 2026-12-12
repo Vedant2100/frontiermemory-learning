@@ -350,3 +350,16 @@ The driver's round 2 skips the Dec 8-9 serving re-check. That check passed in bo
 as written: its D99 excuses read the agent end times in the current summaries, and the 11 trials it excused have since been
 replaced. Round 2 accepts only the case where m3gDVdQ is the sole window trial. If that rerun's serving check fails again, the
 driver holds for the owner and goes no further.
+
+**B8 addendum 4 (2026-12-11, while control2 is running; written before any B7 comparison).** At about 15:02 PST on Dec 11
+the grader key reached the API usage limit set on its workspace. Every judge call then returned 400 ("You have reached your
+specified API usage limits"). Control2 APEX trials graded before that completed normally (ZE5sFgm, 9qpsBgQ, 4K3vZrv). DGNiUjY
+ended with judge=error, and qpsXtG7 was being graded when this was found. The owner raised the limit at about 16:30, and a
+1-token probe then returned 200. Agents and the other benchmarks (graded inside the VM) are unaffected. The response repeats
+addendum 2. `official/vm/regrade-c2.sbatch` (a copy of regrade-b8.sbatch) runs after the control2 job ends. It runs only if
+control2 stopped on its trial check, with judge errors as the only failure and a passing serving check. It regrades, verifier
+only, every control2 trial whose judge did not complete. It keeps the originals in fm-tasks-arm-control2.judge-error/ and never
+regrades a merged completed grade. It writes `official/vm/REGRADE_C2_OK` when all 45 rows read judge completed (9 APEX). Then
+next-study-7.sh resumes. A gap found while writing this: a set that had already finished counted as complete without its
+trial check, so a finished set with judge errors would have been passed over on resume. Such a set now must pass the trial
+check (judges included) before it is skipped.
