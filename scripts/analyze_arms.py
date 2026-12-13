@@ -111,6 +111,17 @@ def analyse(sets: dict[str, list[dict]], res: Path | None = None) -> dict:
                 if tasks:
                     name = f"blend vs {label}"
                     out["comparisons"][name] = labelled(compare(tables[ref], tables[bjob], tasks), name)
+    for arm, memory in (("search", False), ("control2", False), ("searchnotes", True)):  # amendment B7 (Hatchery's search)
+        if have(ARM.format(arm)):
+            out["pass_rates"][arm] = rate(sets[ARM.format(arm)])
+            out["flags"] += checks(arm, sets[ARM.format(arm)], memory=memory)
+    for a, b, label in (("search", "control2", "search vs control2 (B7, one-sided)"),
+                        ("searchnotes", "run1", "searchnotes vs HM run 1 (B7, one-sided)"),
+                        ("search", "run1", "search vs HM run 1 (B7, descriptive)"),
+                        ("searchnotes", "search", "searchnotes vs search (B7, descriptive)"),
+                        ("control2", "control", "control2 vs A0 (B7 drift check)")):
+        named_b = HM1 if b == "run1" else CONTROL if b == "control" else ARM.format(b)
+        comp(ARM.format(a), named_b, label)
     for harness, (zero, mem) in WITHIN.items():
         comp(named[mem], named[zero], f"{harness}: memory vs no memory (within harness)")
         if have(named[zero]) and have(CONTROL):

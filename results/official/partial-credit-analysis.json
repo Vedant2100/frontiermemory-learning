@@ -1,8 +1,12 @@
 {
  "trials_per_set": {
+  "fm-tasks-arm-blend": 45,
+  "fm-tasks-arm-control2": 45,
   "fm-tasks-arm-evidence": 45,
   "fm-tasks-arm-placebo": 45,
   "fm-tasks-arm-readfirst": 45,
+  "fm-tasks-arm-search": 45,
+  "fm-tasks-arm-searchnotes": 45,
   "fm-tasks-control": 45,
   "fm-tasks-exposure-all": 45,
   "fm-tasks-exposure-none": 45,
@@ -17,7 +21,13 @@
   "fm-tasks-arm-readfirst": 0.6543,
   "fm-tasks-exposure-all": 0.6885,
   "fm-tasks-exposure-none": 0.6091,
-  "fm-tasks-arm-evidence": 0.6728
+  "fm-tasks-arm-evidence": 0.6728,
+  "fm-tasks-arm-blend": 0.6311,
+  "fm-tasks-arm-control2": 0.5362,
+  "fm-tasks-arm-search": 0.6653,
+  "fm-tasks-run1": 0.6523,
+  "fm-tasks-arm-searchnotes": 0.638,
+  "fm-tasks-control": 0.5792
  },
  "memory_vs_control": {
   "tasks": 15,
@@ -326,6 +336,204 @@
   },
   "tasks_up": 8,
   "tasks_down": 5
+ },
+ "fm-tasks-arm-blend_vs_control": {
+  "tasks": 15,
+  "mean_diff": 0.0518268682699765,
+  "ci95": [
+   -0.09166666666666656,
+   0.20510416666666664
+  ],
+  "p_one_sided": 0.2734375,
+  "per_task": {
+   "apex-brightpath-market-share": 0.3333333333333333,
+   "apex-brightpath-seat-surplus": 0.0,
+   "apex-eurogrid-curtailment": 0.0,
+   "automationbench-marketing-content-gap-analysis": -0.15268065268065267,
+   "automationbench-sales-chatgpt-proposal-customization": -0.10000000000000009,
+   "automationbench-sales-partnership-contract": -0.375,
+   "awilix-release-tier-explicit": 0.0,
+   "awilix-release-tier-implicit": 0.0,
+   "build-word2vec-pipeline": 0.8333333333333334,
+   "cattrs-compositional-changelog": -0.008658008658008809,
+   "cookie-store-compositional-changelog": -0.10652173913043461,
+   "customer-delivery-contextual-preferences": -0.0035460992907800915,
+   "dapt-intrusion-detection-workflow-learning": 0.35714285714285704,
+   "enterpriseops-csm-26d1b04a": 0.0,
+   "enterpriseops-teams-2725d17f": 0.0
+  },
+  "tasks_up": 3,
+  "tasks_down": 6
+ },
+ "fm-tasks-arm-blend_vs_run1": {
+  "tasks": 15,
+  "mean_diff": -0.021274994149647255,
+  "ci95": [
+   -0.059108391608391875,
+   0.019749417249417256
+  ],
+  "p_one_sided": 0.86328125,
+  "per_task": {
+   "apex-brightpath-market-share": 0.0,
+   "apex-brightpath-seat-surplus": 0.0,
+   "apex-eurogrid-curtailment": 0.0,
+   "automationbench-marketing-content-gap-analysis": -0.15268065268065267,
+   "automationbench-sales-chatgpt-proposal-customization": -0.06666666666666665,
+   "automationbench-sales-partnership-contract": -0.11904761904761904,
+   "awilix-release-tier-explicit": 0.0,
+   "awilix-release-tier-implicit": 0.00694444444444442,
+   "build-word2vec-pipeline": -0.11111111111111116,
+   "cattrs-compositional-changelog": -0.02164502164502169,
+   "cookie-store-compositional-changelog": -0.014492753623188248,
+   "customer-delivery-contextual-preferences": -0.007092198581560405,
+   "dapt-intrusion-detection-workflow-learning": 0.16666666666666663,
+   "enterpriseops-csm-26d1b04a": 0.0,
+   "enterpriseops-teams-2725d17f": 0.0
+  },
+  "tasks_up": 2,
+  "tasks_down": 7
+ },
+ "b7": {
+  "search vs control2": {
+   "tasks": 15,
+   "mean_diff": 0.12916303802751536,
+   "ci95": [
+    -0.021666666666666723,
+    0.29499999999999993
+   ],
+   "p_one_sided": 0.0546875,
+   "per_task": {
+    "apex-brightpath-market-share": -0.3333333333333333,
+    "apex-brightpath-seat-surplus": 0.3333333333333333,
+    "apex-eurogrid-curtailment": 0.0,
+    "automationbench-marketing-content-gap-analysis": 0.051948051948051965,
+    "automationbench-sales-chatgpt-proposal-customization": 0.09999999999999987,
+    "automationbench-sales-partnership-contract": 0.48809523809523814,
+    "awilix-release-tier-explicit": -0.00694444444444442,
+    "awilix-release-tier-implicit": 0.0,
+    "build-word2vec-pipeline": 1.0,
+    "cattrs-compositional-changelog": 0.0,
+    "cookie-store-compositional-changelog": 0.0257246376811594,
+    "customer-delivery-contextual-preferences": -0.007092198581560405,
+    "dapt-intrusion-detection-workflow-learning": 0.11904761904761901,
+    "enterpriseops-csm-26d1b04a": 0.16666666666666663,
+    "enterpriseops-teams-2725d17f": 0.0
+   },
+   "tasks_up": 8,
+   "tasks_down": 3
+  },
+  "searchnotes vs HM run 1": {
+   "tasks": 15,
+   "mean_diff": -0.014311766624440059,
+   "ci95": [
+    -0.08299999999999996,
+    0.05133333333333323
+   ],
+   "p_one_sided": 0.6640625,
+   "per_task": {
+    "apex-brightpath-market-share": -0.3333333333333333,
+    "apex-brightpath-seat-surplus": 0.0,
+    "apex-eurogrid-curtailment": 0.0,
+    "automationbench-marketing-content-gap-analysis": 0.0,
+    "automationbench-sales-chatgpt-proposal-customization": 0.0,
+    "automationbench-sales-partnership-contract": 0.25,
+    "awilix-release-tier-explicit": -0.01388888888888884,
+    "awilix-release-tier-implicit": 0.0,
+    "build-word2vec-pipeline": 0.0,
+    "cattrs-compositional-changelog": -0.18181818181818177,
+    "cookie-store-compositional-changelog": 0.048913043478260976,
+    "customer-delivery-contextual-preferences": 0.0035460992907800915,
+    "dapt-intrusion-detection-workflow-learning": -0.0714285714285714,
+    "enterpriseops-csm-26d1b04a": 0.08333333333333337,
+    "enterpriseops-teams-2725d17f": 0.0
+   },
+   "tasks_up": 4,
+   "tasks_down": 4
+  },
+  "search vs HM run 1": {
+   "tasks": 15,
+   "mean_diff": 0.012989911893704657,
+   "ci95": [
+    -0.07999999999999985,
+    0.10666666666666691
+   ],
+   "p_one_sided": 0.3857421875,
+   "per_task": {
+    "apex-brightpath-market-share": -0.3333333333333333,
+    "apex-brightpath-seat-surplus": 0.3333333333333333,
+    "apex-eurogrid-curtailment": 0.0,
+    "automationbench-marketing-content-gap-analysis": -0.1341991341991342,
+    "automationbench-sales-chatgpt-proposal-customization": 0.033333333333333215,
+    "automationbench-sales-partnership-contract": 0.33333333333333337,
+    "awilix-release-tier-explicit": -0.00694444444444442,
+    "awilix-release-tier-implicit": 0.00694444444444442,
+    "build-word2vec-pipeline": 0.05555555555555547,
+    "cattrs-compositional-changelog": 0.0043290043290042934,
+    "cookie-store-compositional-changelog": 0.038768115942029,
+    "customer-delivery-contextual-preferences": -0.005319148936170359,
+    "dapt-intrusion-detection-workflow-learning": -0.2142857142857143,
+    "enterpriseops-csm-26d1b04a": 0.08333333333333337,
+    "enterpriseops-teams-2725d17f": 0.0
+   },
+   "tasks_up": 8,
+   "tasks_down": 5
+  },
+  "searchnotes vs search": {
+   "tasks": 15,
+   "mean_diff": -0.027301678518144714,
+   "ci95": [
+    -0.09152380952380934,
+    0.031047619047619213
+   ],
+   "p_one_sided": 0.7939453125,
+   "per_task": {
+    "apex-brightpath-market-share": 0.0,
+    "apex-brightpath-seat-surplus": -0.3333333333333333,
+    "apex-eurogrid-curtailment": 0.0,
+    "automationbench-marketing-content-gap-analysis": 0.1341991341991342,
+    "automationbench-sales-chatgpt-proposal-customization": -0.033333333333333215,
+    "automationbench-sales-partnership-contract": -0.08333333333333337,
+    "awilix-release-tier-explicit": -0.00694444444444442,
+    "awilix-release-tier-implicit": -0.00694444444444442,
+    "build-word2vec-pipeline": -0.05555555555555547,
+    "cattrs-compositional-changelog": -0.18614718614718606,
+    "cookie-store-compositional-changelog": 0.010144927536231974,
+    "customer-delivery-contextual-preferences": 0.00886524822695045,
+    "dapt-intrusion-detection-workflow-learning": 0.1428571428571429,
+    "enterpriseops-csm-26d1b04a": 0.0,
+    "enterpriseops-teams-2725d17f": 0.0
+   },
+   "tasks_up": 4,
+   "tasks_down": 7
+  },
+  "control2 vs A0 (drift)": {
+   "tasks": 15,
+   "mean_diff": -0.04307126371418694,
+   "ci95": [
+    -0.12512797619047622,
+    0.03951488095238087
+   ],
+   "p_one_sided": 0.833984375,
+   "per_task": {
+    "apex-brightpath-market-share": 0.3333333333333333,
+    "apex-brightpath-seat-surplus": 0.0,
+    "apex-eurogrid-curtailment": 0.0,
+    "automationbench-marketing-content-gap-analysis": -0.18614718614718617,
+    "automationbench-sales-chatgpt-proposal-customization": -0.10000000000000009,
+    "automationbench-sales-partnership-contract": -0.4107142857142857,
+    "awilix-release-tier-explicit": 0.0,
+    "awilix-release-tier-implicit": 0.0,
+    "build-word2vec-pipeline": 0.0,
+    "cattrs-compositional-changelog": 0.017316017316017174,
+    "cookie-store-compositional-changelog": -0.07898550724637676,
+    "customer-delivery-contextual-preferences": 0.005319148936170359,
+    "dapt-intrusion-detection-workflow-learning": -0.1428571428571429,
+    "enterpriseops-csm-26d1b04a": -0.08333333333333326,
+    "enterpriseops-teams-2725d17f": 0.0
+   },
+   "tasks_up": 3,
+   "tasks_down": 6
+  }
  },
  "fm-tasks-run1_vs_control": {
   "tasks": 15,

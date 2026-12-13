@@ -113,24 +113,48 @@ Where they differ, or our data cannot say:
 
 - **Recall vs transfer.** Four of Hatchery's five benchmarks ask the agent to find a past fact. FrontierMemory asks it to apply what earlier runs taught to a different task. That may explain why Letta, measuring on FrontierMemory, finds dreaming ahead of search, while Hatchery, measuring mostly recall, finds search ahead.
 - **Weak models.** Hatchery finds notes help weaker models most. Our weakest setup (a local 27B model) gained nothing from `/learn` notes over the related raw runs given as files (9 of 45 against 7 of 45, inside the noise). But Hatchery's weakest models are far stronger than ours, so the results do not conflict.
-- **Search tools.** Our raw-runs arm gave plain files and shell tools, and only the runs related to each task. Hatchery's agent gets ranked full-text search, verbatim reads and read-only SQL over every session. We have not tested that.
+- **Search tools.** Our raw-runs arm gave plain files and shell tools, and only the runs related to each task. Hatchery's agent gets ranked full-text search, verbatim reads and read-only SQL over every session. The B7 test below gives our agent those tools.
 
-### The test now queued
+### The B7 test: Hatchery's setup on all 15 tasks
 
-Amendment B7 of `results/preregistration-arms.md` (tag `prereg-arms-b7`) runs Hatchery's setup on the full task set: 15 tasks, 3 attempts each, 45 trials per arm, under every rule of the main study.
+Amendment B7 of `results/preregistration-arms.md` (tag `prereg-arms-b7`) ran Hatchery's setup on the full task set: 15 tasks, 3 attempts each, 45 trials per arm, under every rule of the main study. The arms ran Dec 8 to 12, 2026.
 
 | Arm | What the agent gets | Hatchery's name |
 |---|---|---|
-| search | no notes; four search tools over all 750 corpus runs | raw logs |
+| search | no notes; four search tools over all 750 corpus runs: `sessions_list`, `sessions_search` (ranked full-text search), `sessions_read` (verbatim turns) and `sessions_query` (read-only SQL) | raw logs |
 | searchnotes | run 1's `/learn` notes as usual, plus the same tools | raw logs + wiki |
 | control2 | no notes, no tools | stateless |
 
-The tools (`official/fm_local/sessions_plugin/`) port Hatchery's published `sessions` library (github.com/clavia-labs/agent-memory-benchmarks): same tables, tokenizer, ranking, limits and tool descriptions. The prompt is Hatchery's, minus the lines specific to its SQL benchmark. control2 repeats the no-memory control in the same time window, because the slice did worse on word2vec than the main study. If control2 differs clearly from the original control, the search arms are compared only with control2. The amendment also fixes, before any trial, what counts as a clear effect and which comparisons are one-sided.
+The tools (`official/fm_local/sessions_plugin/`) port Hatchery's published `sessions` library (github.com/clavia-labs/agent-memory-benchmarks): same tables, tokenizer, ranking, limits and tool descriptions. The prompt is Hatchery's, minus the lines specific to its SQL benchmark. control2 repeats the no-memory control in the same time window, because the slice did worse on word2vec than the main study. If control2 differed clearly from the original control, the search arms would be compared only with control2. The amendment fixed, before any trial, what counts as a clear effect. The test is the main study's one-sided exact paired sign-flip over the 15 per-task differences; a task is "up" or "down" when its pass count over 3 attempts rises or falls. A clear effect means hidden tests passed up (or down) by at least 0.15 per task with one-sided p < 0.05, or strict passes up on at least 3 tasks and down on none.
+
+**Results.** All exploratory. Strict passes out of 45, and mean hidden tests passed per trial (partial credit, `scripts/partial_credit.py`):
+
+| Set | Strict passes | Hidden tests passed |
+|---|---|---|
+| search | 10 | 0.665 |
+| searchnotes | 8 | 0.638 |
+| HM run 1 (Hermes with run 1's `/learn` notes, main study) | 7 | 0.652 |
+| A0 (Hermes with no memory, main study) | 6 | 0.579 |
+| control2 (no memory, B7 window) | 3 | 0.536 |
+
+| Comparison | Strict: tasks up / down, p | Hidden tests: mean difference, p | Clear effect? |
+|---|---|---|---|
+| search vs control2 (one-sided) | 5 / 1, p = 0.078 | +0.129, p = 0.055 | no, short on both |
+| searchnotes vs HM run 1 (one-sided) | 2 / 1, p = 0.50 | −0.014, p = 0.66 | no |
+| search vs HM run 1 (two-sided, descriptive) | 5 / 2, p = 0.45 | +0.013, p = 0.77 | no |
+| searchnotes vs search (two-sided, descriptive) | 1 / 3, p = 0.63 | −0.027, p = 0.41 | no |
+| control2 vs A0 (drift check, two-sided) | 2 / 4, p = 0.53 | −0.043, p = 0.34 | no drift |
+
+- **Search vs no memory** is the largest difference in the study's exploratory arms, and it still misses the preregistered bar. Most of it comes from two tasks: Word2Vec (3 of 3 with search, 0 of 3 in control2) and EnterpriseOps CSM (3 against 1). control2 is also the lowest no-memory set we have (3 of 45, against 6 of 45 for A0), so part of search's lead over control2 comes from a low control. Against the main study's notes (HM run 1), search is level.
+- **Notes plus search** adds nothing over notes alone (8 against 7) and does slightly worse than search alone. Hatchery's weaker models gained 0.12 to 0.23 from a wiki on top of search; our 27B model gained nothing.
+- **Drift.** control2 does not differ clearly from A0, so the main-study arms remain comparable.
+- **Tool use.** The agent searched in 21 of 45 search trials (10 of 15 tasks), about 3.6 calls per trial (`sessions_search` 1.8, `sessions_read` 1.5, `sessions_query` 0.3), and in 16 of 45 searchnotes trials. Search trials passed 5 of 21 when the agent searched and 5 of 24 when it did not; the agent chose when to search, so this split says nothing about cause. Counts: `results/official/search-tool-calls-b7.jsonl`.
+
+With a local 27B agent, searching every raw run did about as well as `/learn` notes and somewhat better than a no-memory run in the same week, without meeting the bar for a clear effect. Hatchery's frontier-model results may not carry over to an agent this weak, and four of its five benchmarks test recall rather than transfer. Analysis: `scripts/analyze_arms.py` (strict) and `scripts/partial_credit.py analyze` (hidden tests), outputs in `results/official/analysis-arms.json` and `results/official/partial-credit-analysis.json`. Incidents during the runs are recorded in amendment B8 and its addenda: trials hit by a model-server stall or a cold start were set aside and rerun whatever their result, and the LLM grading of 8 search and 2 control2 APEX trials was redone (verifier only) after the grader key was first rejected and later reached its usage limit. Every set then passed the normal serving, arm and trial checks.
 
 ## Next
 
 - Have the writer describe each skill's "when to load" by the kind of task, not by quoting the corpus prompt. Then rerun normal loading with B notes.
 - Have the writer mark rules it inferred from incomplete evidence, and state each user preference as an instruction.
 - Run the same slice with notes from a frontier writer and the same local task agent.
-- Report the B7 search arms when they finish (queued Dec 8, about 60 hours of GPU time).
 - Rerun C if the Hermes PR needs task-level evidence. The half-finished C-2 folder is kept as a record, so new sessions need new IDs (`CIDS="C-1 C-4 C-5"` in `official/vm/run-slice-c.sbatch`). The run-level evidence above is what the patch claims.

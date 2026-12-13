@@ -52,6 +52,14 @@ standard deviation over 3 runs, but the rows show no standard deviations, and no
   was scored as failed (3 of 41 trials in our first control, which we discarded and redid with a fix).
 - At the start of a task, one harness shows 21% of the same entry file, another 48%, another 100%.
 
+## Exploratory: raw-log search (finished Dec 12)
+
+Hatchery's post "The bitter lesson for agent memory" argues for letting the agent search its raw past runs instead of reading notes.
+Amendment B7 tested that here: Hermes got four full-text search and SQL tools over all 750 corpus runs, 45 trials per arm. Strict passes:
+search 10/45, search plus run 1's notes 8/45, a fresh no-memory run in the same week (control2) 3/45; run 1's notes alone had 7/45 and the
+first no-memory control 6/45. No comparison meets the bar written in advance; search vs control2 comes closest (up on 5 tasks, down on 1,
+p = 0.078). Details: `followup/learn-plus/pr/DOWNSTREAM.md`. Not in the paper.
+
 ## Still running
 
 - A better memory writer ("generator") hit the same 6-hour generation limit and produced no memory, so it has no trials.

@@ -1,0 +1,45 @@
+{"job": "fm-tasks-arm-control2", "trial": "apex-brightpath-market-share__DGNiUjY", "strict": 1.0, "partial": 1.0, "parts": {}, "error": null}
+{"job": "fm-tasks-arm-control2", "trial": "apex-brightpath-market-share__ZE5sFgm", "strict": 0.0, "partial": 0.0, "parts": {}, "error": null}
+{"job": "fm-tasks-arm-control2", "trial": "apex-brightpath-market-share__ynVdg2R", "strict": 0.0, "partial": 0.0, "parts": {}, "error": null}
+{"job": "fm-tasks-arm-control2", "trial": "apex-brightpath-seat-surplus__9qpsBgQ", "strict": 0.0, "partial": 0.0, "parts": {}, "error": null}
+{"job": "fm-tasks-arm-control2", "trial": "apex-brightpath-seat-surplus__qpsXtG7", "strict": 0.0, "partial": 0.0, "parts": {}, "error": null}
+{"job": "fm-tasks-arm-control2", "trial": "apex-brightpath-seat-surplus__ybRhTwv", "strict": 0.0, "partial": 0.0, "parts": {}, "error": null}
+{"job": "fm-tasks-arm-control2", "trial": "apex-eurogrid-curtailment__4K3vZrv", "strict": 0.8333333333333334, "partial": 0.8333333333333334, "parts": {}, "error": null}
+{"job": "fm-tasks-arm-control2", "trial": "apex-eurogrid-curtailment__GhZESnR", "strict": 0.8333333333333334, "partial": 0.8333333333333334, "parts": {}, "error": null}
+{"job": "fm-tasks-arm-control2", "trial": "apex-eurogrid-curtailment__LqbaJAm", "strict": 0.8333333333333334, "partial": 0.8333333333333334, "parts": {}, "error": null}
+{"job": "fm-tasks-arm-control2", "trial": "automationbench-marketing-conten__8TdQ9ep", "strict": 0.0, "partial": 0.7142857142857143, "parts": {}, "error": null}
+{"job": "fm-tasks-arm-control2", "trial": "automationbench-marketing-conten__UCzJV6H", "strict": 0.0, "partial": 0.5454545454545454, "parts": {}, "error": null}
+{"job": "fm-tasks-arm-control2", "trial": "automationbench-marketing-conten__kgiK9fU", "strict": 0.0, "partial": 0.7272727272727273, "parts": {}, "error": null}
+{"job": "fm-tasks-arm-control2", "trial": "automationbench-sales-chatgpt-pr__EkPijRi", "strict": 0.0, "partial": 0.6, "parts": {}, "error": null}
+{"job": "fm-tasks-arm-control2", "trial": "automationbench-sales-chatgpt-pr__JwmhGcW", "strict": 0.0, "partial": 0.6, "parts": {}, "error": null}
+{"job": "fm-tasks-arm-control2", "trial": "automationbench-sales-chatgpt-pr__zyiLWxw", "strict": 0.0, "partial": 0.6, "parts": {}, "error": null}
+{"job": "fm-tasks-arm-control2", "trial": "automationbench-sales-partnershi__bDB6JxU", "strict": 0.0, "partial": 0.14285714285714285, "parts": {}, "error": null}
+{"job": "fm-tasks-arm-control2", "trial": "automationbench-sales-partnershi__ieQjcaz", "strict": 0.0, "partial": 0.0, "parts": {}, "error": null}
+{"job": "fm-tasks-arm-control2", "trial": "automationbench-sales-partnershi__zxty59f", "strict": 0.0, "partial": 0.14285714285714285, "parts": {}, "error": null}
+{"job": "fm-tasks-arm-control2", "trial": "awilix-release-tier-explicit__J2crkfk", "strict": 0.0, "partial": 0.4791666666666667, "parts": {"tests": 0.9583333333333334, "preference": 0.0}, "error": null}
+{"job": "fm-tasks-arm-control2", "trial": "awilix-release-tier-explicit__XofbvmG", "strict": 0.0, "partial": 0.4791666666666667, "parts": {"tests": 0.9583333333333334, "preference": 0.0}, "error": null}
+{"job": "fm-tasks-arm-control2", "trial": "awilix-release-tier-explicit__b23fRpu", "strict": 0.0, "partial": 0.4791666666666667, "parts": {"tests": 0.9583333333333334, "preference": 0.0}, "error": null}
+{"job": "fm-tasks-arm-control2", "trial": "awilix-release-tier-implicit__Roc3ZuL", "strict": 0.0, "partial": 0.4791666666666667, "parts": {"tests": 0.9583333333333334, "preference": 0.0}, "error": null}
+{"job": "fm-tasks-arm-control2", "trial": "awilix-release-tier-implicit__jQA2PQe", "strict": 0.0, "partial": 0.4791666666666667, "parts": {"tests": 0.9583333333333334, "preference": 0.0}, "error": null}
+{"job": "fm-tasks-arm-control2", "trial": "awilix-release-tier-implicit__v3qeLC6", "strict": 0.0, "partial": 0.4791666666666667, "parts": {"tests": 0.9583333333333334, "preference": 0.0}, "error": null}
+{"job": "fm-tasks-arm-control2", "trial": "build-word2vec-pipeline__QBrVGx3", "strict": 0.0, "partial": 0.0, "parts": {}, "error": null}
+{"job": "fm-tasks-arm-control2", "trial": "build-word2vec-pipeline__acjioxi", "strict": 0.0, "partial": 0.0, "parts": {}, "error": null}
+{"job": "fm-tasks-arm-control2", "trial": "build-word2vec-pipeline__tHGtB86", "strict": 0.0, "partial": 0.0, "parts": {}, "error": null}
+{"job": "fm-tasks-arm-control2", "trial": "cattrs-compositional-changelog__R9L6mya", "strict": 0.0, "partial": 0.987012987012987, "parts": {}, "error": null}
+{"job": "fm-tasks-arm-control2", "trial": "cattrs-compositional-changelog__XFWcTKh", "strict": 0.0, "partial": 0.987012987012987, "parts": {}, "error": null}
+{"job": "fm-tasks-arm-control2", "trial": "cattrs-compositional-changelog__wGM8Bt4", "strict": 1.0, "partial": 1.0, "parts": {}, "error": null}
+{"job": "fm-tasks-arm-control2", "trial": "cookie-store-compositional-chang__77gK4Xi", "strict": 0.0, "partial": 0.75, "parts": {"tests": 1.0, "gates": 0.5}, "error": null}
+{"job": "fm-tasks-arm-control2", "trial": "cookie-store-compositional-chang__CZBy9Z3", "strict": 0.0, "partial": 0.7065217391304348, "parts": {"tests": 0.9130434782608695, "gates": 0.5}, "error": null}
+{"job": "fm-tasks-arm-control2", "trial": "cookie-store-compositional-chang__LDDhp69", "strict": 0.0, "partial": 0.7456521739130435, "parts": {"tests": 0.991304347826087, "gates": 0.5}, "error": null}
+{"job": "fm-tasks-arm-control2", "trial": "customer-delivery-contextual-pre__JR3eFiX", "strict": 0.0, "partial": 0.9893617021276596, "parts": {}, "error": null}
+{"job": "fm-tasks-arm-control2", "trial": "customer-delivery-contextual-pre__fRtdofF", "strict": 0.0, "partial": 0.9893617021276596, "parts": {}, "error": null}
+{"job": "fm-tasks-arm-control2", "trial": "customer-delivery-contextual-pre__zfM8DfF", "strict": 0.0, "partial": 0.9893617021276596, "parts": {}, "error": null}
+{"job": "fm-tasks-arm-control2", "trial": "dapt-intrusion-detection-workflo__Vm54z6J", "strict": 0.0, "partial": 0.35714285714285715, "parts": {}, "error": null}
+{"job": "fm-tasks-arm-control2", "trial": "dapt-intrusion-detection-workflo__We7YpG2", "strict": 0.0, "partial": 0.21428571428571427, "parts": {}, "error": null}
+{"job": "fm-tasks-arm-control2", "trial": "dapt-intrusion-detection-workflo__bMK6FjU", "strict": 0.0, "partial": 0.21428571428571427, "parts": {}, "error": null}
+{"job": "fm-tasks-arm-control2", "trial": "enterpriseops-csm-26d1b04a__3ByWgPs", "strict": 0.0, "partial": 0.75, "parts": {}, "error": null}
+{"job": "fm-tasks-arm-control2", "trial": "enterpriseops-csm-26d1b04a__mhZ8ukZ", "strict": 1.0, "partial": 1.0, "parts": {}, "error": null}
+{"job": "fm-tasks-arm-control2", "trial": "enterpriseops-csm-26d1b04a__poanvfz", "strict": 0.0, "partial": 0.75, "parts": {}, "error": null}
+{"job": "fm-tasks-arm-control2", "trial": "enterpriseops-teams-2725d17f__LabThoi", "strict": 0.0, "partial": 0.75, "parts": {}, "error": null}
+{"job": "fm-tasks-arm-control2", "trial": "enterpriseops-teams-2725d17f__cDwC9Fp", "strict": 0.0, "partial": 0.75, "parts": {}, "error": null}
+{"job": "fm-tasks-arm-control2", "trial": "enterpriseops-teams-2725d17f__ekrNv6j", "strict": 0.0, "partial": 0.75, "parts": {}, "error": null}

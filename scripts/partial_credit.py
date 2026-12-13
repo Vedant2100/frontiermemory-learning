@@ -183,6 +183,16 @@ def analyze(d: str) -> None:
             out[f"{arm}_vs_control"] = ao.compare(ctrl, per_task([arm]), tasks)
             out[f"{arm}_vs_run1"] = ao.compare(per_task(["fm-tasks-run1"]), per_task([arm]), tasks)
             out["mean_partial"][arm] = round(sum(v[0] for v in per_task([arm]).values()) / sum(v[1] for v in per_task([arm]).values()), 4)
+    b7 = {"search vs control2": ("fm-tasks-arm-control2", "fm-tasks-arm-search"),  # amendment B7 (exploratory)
+          "searchnotes vs HM run 1": ("fm-tasks-run1", "fm-tasks-arm-searchnotes"),
+          "search vs HM run 1": ("fm-tasks-run1", "fm-tasks-arm-search"),
+          "searchnotes vs search": ("fm-tasks-arm-search", "fm-tasks-arm-searchnotes"),
+          "control2 vs A0 (drift)": ("fm-tasks-control", "fm-tasks-arm-control2")}
+    for label, (ref, arm) in b7.items():
+        if ref in rows and arm in rows:
+            out.setdefault("b7", {})[label] = ao.compare(per_task([ref]), per_task([arm]), tasks)
+            for j in (ref, arm):
+                out["mean_partial"][j] = round(sum(v[0] for v in per_task([j]).values()) / sum(v[1] for v in per_task([j]).values()), 4)
     for j in ("fm-tasks-run1", "fm-tasks-run3", "fm-tasks-run4"):
         out[f"{j}_vs_control"] = {k: v for k, v in ao.compare(ctrl, per_task([j]), tasks).items() if k != "per_task"}
     print(json.dumps(out, indent=1))
