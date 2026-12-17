@@ -191,7 +191,7 @@ def test_driver_complete_with_coverage_followup(tmp_path, corpus, monkeypatch):
     assert "delegation" in agent.kwargs["disabled_toolsets"]
     assert meta["ok"] and not meta["partial"] and meta["tool_rounds_logged"] == 2
     memory = (tmp_path / "mem" / "MEMORY.md").read_text()
-    assert len(memory) <= 2200 and "skill_view('family-1')" in memory and "\n§\n" in memory
+    assert len(memory) <= 2200 and "`family-1`" in memory and "skill_view(" in memory and "\n§\n" in memory
     assert (tmp_path / "ws" / "corpus-digest" / "INDEX.md").is_file()
     assert (tmp_path / "logs" / "rounds.jsonl").read_text().count("\n") == 2
 
@@ -220,3 +220,51 @@ def test_missing_groups_reads_ledger(tmp_path):
     assert len(missing) == 1 and "Word2Vec component" in missing[0]
     ledger.write_text("- t0002 covered by w2v\n- pcap stats -> dapt\n")
     assert hermes_learn_plus.missing_groups(index, ledger) == []
+
+
+def test_routing_drops_prompt_quotes_and_keeps_kinds_of_task(tmp_path):
+    import hermes_learn_plus as h
+    for t in ('Request starts with "You\'re working in the repository at `/app`. A main',
+              '"Below is a list of input and output pairs with a pattern. Your goal is to',
+              'Turn begins with a bold policy header: `# **CSM Assistant Policy**`',
+              'The request says "Write your answer to `/logs/artifacts/response.txt`"'):
+        assert h.is_prompt_quote(t), t
+    for t in ("Releasing a JavaScript library that needs a semver tier and a changelog entry",
+              "Computing protocol counts and flow statistics from a pcap into a CSV",
+              "Workspaces reachable via MCP server `hr` (HR), sometimes plus `drive`"):
+        assert not h.is_prompt_quote(t), t
+
+
+def _skill(root, name, desc, bullets):
+    d = root / "skills" / name
+    d.mkdir(parents=True)
+    body = "".join(f"- {b}\n" for b in bullets)
+    (d / "SKILL.md").write_text(f"---\nname: {name}\ndescription: {desc}\n---\n# T\n\n## When to Use\n{body}\n## Steps\n- x\n")
+
+
+def test_routing_fits_budget_whole_words_and_whole_bullets(tmp_path):
+    import hermes_learn_plus as h
+    words = "alpha beta gamma delta epsilon zeta eta theta iota kappa lambda mu nu xi omicron pi rho sigma"
+    bullets = ["Building a word embedding training pipeline with a fixed vocabulary contract",
+               'Request starts with "Implement the following function"',
+               "Fixing a data loader that must stay deterministic across seeds"]
+    for i in range(25):
+        _skill(tmp_path, f"skill-{i:02d}", f"{words} {i}", bullets)
+    m = h.routing_memory(tmp_path)
+    assert len(m) <= h.MEMORY_BUDGET
+    entries = m.split(h.ENTRY_DELIMITER)[1:]
+    assert len(entries) == 25 and all(e.startswith(f"`skill-{i:02d}`: alpha") for i, e in enumerate(entries))
+    vocab = set(words.split()) | {str(i) for i in range(25)}
+    for e in entries:
+        desc = e.split("`: ", 1)[1].split(" Use for: ")[0]
+        assert all(w in vocab for w in desc.split()), e  # no word cut in half
+        assert "Implement the following" not in e
+        if " Use for: " in e:
+            used = e.split(" Use for: ")[1].rstrip(".").split("; ")
+            assert all(u in bullets for u in used), e  # whole bullets only
+
+
+def test_when_to_use_joins_wrapped_bullets():
+    import hermes_learn_plus as h
+    text = "## When to Use\n- Workspaces reachable via MCP server `hr`, sometimes plus\n  `drive` or `csm`.\n- second\n## Next\n"
+    assert h.when_to_use(text) == ["Workspaces reachable via MCP server `hr`, sometimes plus `drive` or `csm`", "second"]

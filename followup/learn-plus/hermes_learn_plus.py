@@ -57,7 +57,11 @@ LEARN_PLUS_REQUEST = (
     "file or tool, so a future agent can tell from the description alone that the skill is for its task. "
     "(d) Keep a coverage ledger at {workspace}/coverage.md: one line per INDEX.md group, naming the skill "
     "that covers it or why it was skipped. "
-    "(e) Do the reading yourself in this session."
+    "(e) Do the reading yourself in this session. "
+    "(f) Give every skill a '## When to Use' section of short bullets naming the kinds of task it applies to "
+    "(the goal, the artifact or library, the domain), in general words that a future request worded "
+    "differently would still match. Never quote or paraphrase how past requests begin: future tasks are new "
+    "tasks and will not start with the same words."
 )
 
 COVERAGE_FOLLOWUP = (
@@ -100,23 +104,77 @@ def frontmatter(text: str) -> dict[str, str]:
 
 def when_to_use(text: str) -> list[str]:
     m = re.search(r"^## When to Use\s*\n(.*?)(?=^## |\Z)", text, re.S | re.M)
-    return [ln.strip()[2:].strip() for ln in (m.group(1).splitlines() if m else []) if ln.strip().startswith(("- ", "* "))]
+    bullets: list[str] = []
+    for ln in (m.group(1).splitlines() if m else []):
+        if ln.strip().startswith(("- ", "* ")):
+            bullets.append(ln.strip()[2:].strip())
+        elif bullets and ln.strip() and ln[:1].isspace():  # a bullet wrapped onto the next line
+            bullets[-1] += " " + ln.strip()
+    return [" ".join(b.split()).rstrip(" ,;:.") for b in bullets]
+
+
+# A "When to Use" bullet that quotes or paraphrases how a past request began ("Request starts with ...",
+# a long quoted excerpt) gives a new task nothing to match: new tasks begin with other words. Such bullets are
+# left out of the routing index (slice finding, followup/learn-plus/pr/DOWNSTREAM.md).
+PROMPT_OPENING = re.compile(
+    r"\b(request|prompt|task|turn|message|instruction)s?\b[^.;]{0,40}?\b(starts?|begins?|opens?|says|reads|reading)\b"
+    r"|^\W*(starts?|begins?|opens?)\s+with\b", re.I)
+LONG_QUOTE = re.compile(r"[\"\u201c`][^\"\u201d`]{25,}")
+
+
+def is_prompt_quote(trigger: str) -> bool:
+    return bool(PROMPT_OPENING.search(trigger) or LONG_QUOTE.search(trigger)
+                or trigger.lstrip().startswith(('"', "\u201c", "`", "\u2026", "...")))
+
+
+def shorten(text: str, limit: int) -> str:
+    """Cut at a sentence end, else at a word boundary, never inside a word."""
+    text = " ".join(text.split())
+    if len(text) <= limit:
+        return text
+    cut = text[:limit]
+    end = max(cut.rfind(". "), cut.rfind("; "))
+    if end >= limit // 2:
+        return cut[: end + 1]
+    return cut[: max(cut.rfind(" "), 1)].rstrip(" ,;:")
+
+
+HEAD = ("Learned skills from earlier runs. Before starting, load the skill whose task matches yours with "
+        "skill_view('<name>').")
 
 
 def routing_memory(destination: Path) -> str:
-    """One §-delimited routing entry per exported skill, within MEMORY_BUDGET characters."""
-    skills = sorted((destination / "skills").rglob("SKILL.md"))
-    entries = []
-    for path in skills:
+    """One \u00a7-delimited routing entry per exported skill, within MEMORY_BUDGET characters: the skill's name and
+    description first (descriptions shortened evenly at word boundaries if they do not all fit), then its "When to
+    Use" bullets, whole, round-robin across skills while they fit. Bullets that quote how past requests began are
+    dropped; nothing is cut mid-word or mid-bullet."""
+    rows = []
+    for path in sorted((destination / "skills").rglob("SKILL.md")):
         text = path.read_text(encoding="utf-8")
         fm = frontmatter(text)
         name = fm.get("name") or path.parent.name
-        triggers = "; ".join(when_to_use(text)[:3])
-        entries.append(f"Skill `{name}`: {fm.get('description', '')} Load it with skill_view('{name}') when: {triggers}")
-    head = "Learned skills from earlier runs. Before starting, load the skill whose task matches yours."
-    per = max(80, (MEMORY_BUDGET - len(head) - len(ENTRY_DELIMITER) * max(1, len(entries))) // max(1, len(entries)))
-    entries = [e if len(e) <= per else e[: per - 1].rstrip() + "…" for e in entries]
-    return ENTRY_DELIMITER.join([head, *entries])
+        rows.append([name, " ".join(fm.get("description", "").split()),
+                     [t for t in when_to_use(text) if not is_prompt_quote(t)][:3], []])
+    if not rows:
+        return HEAD
+    entry = lambda r: f"`{r[0]}`: {r[1]}" + (f" Use for: {'; '.join(r[3])}." if r[3] else "")  # noqa: E731
+    total = lambda: len(ENTRY_DELIMITER.join([HEAD, *map(entry, rows)]))  # noqa: E731
+    over = total() - MEMORY_BUDGET
+    if over > 0:  # shorten the longest descriptions first, toward an even share
+        while over > 0:
+            r = max(rows, key=lambda r: len(r[1]))
+            if not r[1]:
+                break
+            short = shorten(r[1], max(0, len(r[1]) - max(1, min(over, len(r[1]) // 4 + 1))))
+            over -= len(r[1]) - len(short)
+            r[1] = short
+    for k in range(3):
+        for r in rows:
+            if k < len(r[2]):
+                r[3].append(r[2][k])
+                if total() > MEMORY_BUDGET:
+                    r[3].pop()
+    return ENTRY_DELIMITER.join([HEAD, *map(entry, rows)])
 
 
 def missing_groups(index_md: Path, ledger: Path) -> list[str]:
