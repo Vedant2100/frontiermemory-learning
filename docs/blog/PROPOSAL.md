@@ -10,16 +10,16 @@ Agent memory does two different jobs, teaching the agent how to work and letting
 
 ## Angle
 
-The two loudest posts this month disagree. Hatchery says search over raw logs is all you need. Letta says consolidated notes ("dreaming") beat search when a strong model writes them. Anthropic's own measurements say notes plus search beat either. Our runs sit in the middle of that argument with data none of them has: a requirement-level audit of where each miss came from, and the compute each approach cost. The post uses that data to reframe the question, not to add a fourth leaderboard row.
+Two posts this month frame memory as a choice. Hatchery finds that an agent querying its raw event logs matches or beats specialised memory systems, and sketches a cache and index layered over the log. Letta's Dec 4 post ("Is trajectory search all you need for agent memory?") compares dreaming with trajectory search on this benchmark; we could not read it (403), and no public source gives its numbers, so the post cites its title and question only. Anthropic measured notes plus search above either alone. Our runs add one thing none of them published: a requirement-level audit of where each miss came from. The post uses that to reframe the question, not to add another leaderboard row.
 
 ## Threads it ties together
 
-1. **Most misses were not memory problems.** In the original study (15 tasks, 10 kinds of memory, 3 tries, 450 attempts, 65 passed), 455 of the 742 missed checks needed information already inside the task; 268 of those needed a search across files or mail, or a choice between conflicting sources. Source: audit v2 slides 3 and 4; REPORT.md 4.7.
-2. **The rest were lost before retrieval.** The past runs held what most of the 287 other misses needed, but where we could trace it, the note writer never saw the evidence (110 of the 164 misses in notes arms). When a complete note reached the agent, the check passed 42 of 42 times. Source: audit v2 slides 10 to 15.
-3. **Search vs dreaming, head to head.** Search 10/45, notes + search 8, notes 7, no memory 6 (3 on a later rerun). No difference is statistically clear. Source: Claude slides deck, results slide.
-4. **Neither changed what the agent spends at test time.** Input tokens per 45-trial set: 143M to 155M across the four arms. Writing one set of notes took 22 minutes and about 4% of one set's input tokens; the search index took no model calls at all. Source: `results/COMPUTE-B7.md`.
-5. **Better notes alone did not help, because the agent did not open the right note.** Fixing the index raised "opened the right guide" from 0 to 5 of 6, but passes only from 0 to 2 of 18; the guides themselves got the rule wrong. This is Letta's "bad dreams" in our own data. Source: deck slides "bug" and "why".
-6. **The market has no number for this split.** No public source reports how any enterprise divides spend between building memory offline and inference online. What exists says the online bill is mostly the agent reading context (OpenRouter: 91% of agentic input tokens are cache reads, about 94 input tokens per output token), and that procedure baked in ahead of time cuts online reading (Elastic SOC: 43k vs 347k tokens per alert). Source: `research/enterprise-split.md`, confirmed in `research/verification.md`.
+1. **Most misses were in the task, not missing from it.** In the original study (15 tasks, 10 conditions, 3 tries each, 450 attempts, 65 passed), 38 of the 57 requirements that ever failed were ones the task itself gives, and in every arm 20 to 27 of its 36 to 42 failed trials missed only such requirements. Most of these needed a search across files or mail, or a choice between conflicting sources. The share depends on the labels: pooled over arms it is 455 of 742 failed checks with the outcome-blind labels, 357 with the strict ones. Source: `results/failure-analysis/causal/out/stages.json`; REPORT.md 4.7 and the label-sensitivity table.
+2. **In the notes arms, most of the rest never reached the writer.** For the 19 requirements the task does not give, the past runs fully held the information for 16. The note writer never saw it for 7, 14 and 7 of the 19 in its three runs, and the notes held it for 6, 1 and 6. When a note that fully covered a requirement was opened or pasted in, the requirement was met in 60 of 60 cases (42 opened, 18 pasted); this is two tasks and observational. Source: REPORT.md 4.2 and 4.5; audit v2 slides 10 to 15.
+3. **Search vs dreaming, head to head.** Search 10/45, notes + search 8, notes (run 1) 7, no memory 6; a second no-memory run in the same week as the search arms scored 3. The other two notes runs scored 4 and 8. Even search vs the same-week no-memory run (10 vs 3) did not clear the bar set in advance (p = 0.078). Source: DOWNSTREAM.md; `results/official/summary-*.jsonl`.
+4. **Memory did not detectably change test-time spend.** Input tokens per 45-trial set: 143M to 155M across the four arms; per task, search's ratio to the same-week no-memory run varies from 0.4 to 2.1. Writing one set of notes took 22 minutes and about 4% of one set's input tokens; one of the four writer runs timed out after 6 hours with no notes. The search index took 14 seconds and no model calls. Source: `results/COMPUTE-B7.md`.
+5. **Finding the right note was not enough.** On the two release tasks, a fix to the notes index and the writer's instructions raised "opened the guide holding the rule" from 0 to 5 of 6, but whole-task passes on the six-task slice only from 0 to 2 of 18. Two of the three guides had the rule wrong, and the one with the right rule did not lead to the version bump. Source: `~/fm-extract-20261116/learnplus/slice/analysis-v1/slice-results-bfix.json`, to be written into DOWNSTREAM.md before the post cites it.
+6. **We found no public number for this split.** We found no public source that reports how any enterprise divides spend between building memory offline and inference online. What exists says the online bill is mostly the agent reading context (OpenRouter, November 2026: 91% of agentic input tokens were cache reads, about 94 input tokens per output token), and that where a procedure is delivered matters (Elastic SOC: a method written into the prompt used 43k tokens per alert against 347k for one loading 14 skills on demand; 4 alerts, one run each). Source: `research/enterprise-split.md`, confirmed in `research/verification.md`.
 
 ## The claim the post makes
 
@@ -27,7 +27,7 @@ The two loudest posts this month disagree. Hatchery says search over raw logs is
 - **Spend test-time compute on facts**: let the agent search the raw record instead of trusting a summary that guessed what would matter.
 - **Tie them together**: procedural notes should tell the agent how to search, and every rule should point back to the runs it came from so the agent can check it.
 
-We present this as a hypothesis with supporting evidence, not as a result. The supporting evidence: our audit split; Anthropic's notes + search 61% vs search 53% vs notes 48%; Hatchery's finding that notes help weaker models (+0.12 to +0.23 on CL-Bench) and not frontier ones; R²-Mem and APEx, which use distilled experience to guide search. The opposing evidence, which the post states: our own notes + search (8) did worse than search (10); weak writers produce bad notes (FrontierMemory leaderboard: a model's self-written memory scored 4.4% against 6.7% with none); persistent rules can reproduce their own errors (arXiv 2610.27406).
+We present this as a hypothesis with supporting evidence, not as a result. The supporting evidence: our audit split; Anthropic's notes + search 61% vs search 53% vs notes 48% (25 questions on one company's internal corpus); Hatchery's finding that notes help weaker models (+0.12 to +0.23 on CL-Bench) and not frontier ones; R²-Mem, which distils experience offline to guide memory search, and APEx, which uses procedural skills as priors for a deep-research planner. The opposing evidence, which the post states: our own notes + search (8) did not beat search (10); the writer matters a great deal (on the FrontierMemory leaderboard, the same task agent scores from 4.4% to 77.8% depending on which model wrote its notes, against 6.7% with none); persistent rules can reproduce their own errors (arXiv 2610.27406).
 
 ## Recommendation table the post would include
 
@@ -35,14 +35,14 @@ A first cut, to be argued in review. Every row has to cite a source or our data,
 
 | Situation | Lean toward | Why |
 |---|---|---|
-| High volume, repeated procedure, cheaper model (support, alert triage) | Offline procedure, written by a strong model, gated by an eval | Procedure repeats, so it amortises; Elastic and support vendors already do this |
-| Frontier model, open-ended work (coding agents) | Raw-log search, small injected memory | Frontier models gain little from notes (Hatchery, Anthropic) |
-| Facts that change (accounts, tickets, prices) | Search over the record | Summaries go stale; keep the raw store |
-| Eval generation (CompFly's workflow) | Procedural memory of past eval runs, plus search over past failing cases | No vendor does this yet (see below) |
+| High volume, repeated procedure, cheaper model (support, alert triage) | Offline procedure, written by a strong model, checked before use | Our proposal. Procedure repeats, so it amortises (Letta's sleep-time paper: precompute pays when queries are predictable). Support vendors and Elastic already deliver procedure ahead of time, but human-written; no source shows model-written procedure gated by an eval |
+| Frontier model, open-ended work (coding agents) | Raw-log search, small injected memory | Frontier models gained nothing from a notes wiki on top of search (Hatchery, CL-Bench) |
+| Facts that change (accounts, tickets, prices) | Search over the record | Summaries go stale; keep the raw store (arXiv 2605.12978: consolidated memory can decay while raw episodes hold up) |
+| Eval generation (CompFly's workflow) | Procedural memory of past eval runs, plus search over past failing cases | None of the six eval vendors we checked does this; Patronus (memory for debugging) and LangSmith (on its roadmap) come closest |
 
 ## CompFly tie-in: eval generation
 
-CompFly's agent simulation profiles an agent, generates scenarios, and turns failures into runtime rules. Its memory across runs today is drift comparison; learning happens within a run. None of the rivals we checked (LangSmith Engine, Braintrust Loop, Arize Alyx, Patronus Percival, Galileo, Giskard) uses consolidated memory of past eval runs to steer the next round of test generation. That is the natural closing example: the eval generator is itself an agent that should keep procedural memory ("these attack families got through for tool-calling agents with retrieval") and search over past failures.
+CompFly's agent simulation profiles an agent, generates scenarios, and turns failures into runtime rules. Its memory across runs today is drift comparison; learning happens within a run. None of the rivals we checked (LangSmith Engine, Braintrust Loop, Arize Alyx, Patronus Percival, Galileo, Giskard) uses consolidated memory of past eval runs to steer the next round of test generation; Patronus keeps memory of failures for debugging, and LangSmith names learning over time as a future direction. CompFly's side comes from its public pages (`research/compfly-blogs.md`), not from inside knowledge. That is the natural closing example: the eval generator is itself an agent that should keep procedural memory ("these attack families got through for tool-calling agents with retrieval") and search over past failures.
 
 ## Outline
 
@@ -50,10 +50,10 @@ CompFly's agent simulation profiles an agent, generates scenarios, and turns fai
 |---|---|---|---|
 | Hook | 100 | One FrontierMemory task: the agent had the answer in a mail thread and missed it; a note from a past run would not have helped | none |
 | Takeaways box | 60 | Three bullets, each with a number | none |
-| The argument everyone is having | 150 | Hatchery vs Letta vs Anthropic in three lines each | none |
+| The argument everyone is having | 150 | Hatchery and Anthropic in three lines each; Letta's question by title only | none |
 | What we measured | 150 | Four kinds of memory in plain words; same agent, same tasks | Fig 1 |
-| Where the misses came from | 300 | Inside vs outside the task; the writer never saw the evidence; complete notes worked | Fig 2 |
-| What it cost | 150 | Test-time spend unchanged; dreaming about 4% of one set | Fig 3 |
+| Where the misses came from | 300 | Inside vs outside the task, per arm; in the notes arms the writer often never saw the evidence; complete notes worked when opened | Fig 2 |
+| What it cost | 150 | Test-time spend not detectably changed; writing notes about 4% of one set, plus one failed 6-hour run | Fig 3 |
 | Two jobs, two budgets | 250 | The claim, with the evidence for and against | none |
 | What to do with it | 150 | The recommendation table; the eval-generation example | Table |
 | How we measure | 40 | Closing line | none |
@@ -71,11 +71,15 @@ CompFly's agent simulation profiles an agent, generates scenarios, and turns fai
 
 Taken from `research/verification.md`, section 3. The main ones:
 - any number from Letta's Dec 4 post (we could not read it; no public source gives its numbers);
-- any percentage of enterprise spend on memory vs inference (no source exists);
+- any percentage of enterprise spend on memory vs inference (we found no source);
+- Letta's "bad dreams" quote or its "dreaming beats search" claim as fact (both reach us only through a search-engine summary); the earlier decks' "up to 1.4x" is in the same position;
+- pooled counts as headlines (455 of 742, 110 of 164): give them per arm or per distinct requirement, with the label caveat;
+- that Anthropic found frontier models gain little from notes (its frontier model gained);
+- that Elastic's result measures offline compute (both of its arms are human-written procedure);
 - that nobody combines notes with search (Anthropic, ExpeL, WikiTrace, APEx and R²-Mem do; only the procedural-only, inside/outside framing is ours);
 - that the low-effort leaderboard and Hatchery's max-effort runs are a controlled comparison (models and effort both differ).
 
-Also keep our own caveats: one local 27B model as writer and agent; 45 trials per arm, so differences of 2 to 4 passes are noise; our corpus is FrontierMemory v1.1 (750 runs), Hatchery's is 800.
+Also keep our own caveats: one local 27B model as writer and agent; 45 trials per arm, and even 10 vs 3 passes did not clear the bar set in advance (p = 0.078); our corpus is FrontierMemory v1.1 (750 runs), Hatchery's is 800.
 
 ## Follow-up experiment
 
@@ -83,7 +87,7 @@ A follow-up run, not part of this post: a procedural-only dream (where to look, 
 
 ## Decisions for review
 
-1. Is "two jobs, two budgets" the story, or should the post lead with the audit finding (most misses were inside the task)?
+1. Is "two jobs, two budgets" the story, or should the post lead with the audit finding (most misses were in the task, not missing from it)?
 2. Publish before or after Figure 2 is ready?
 3. Is CompFly's eval-generation workflow the right closing example?
 4. Byline and venue: CompFly blog, or a research note linked from it?
