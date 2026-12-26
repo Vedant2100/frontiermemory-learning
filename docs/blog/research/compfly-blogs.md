@@ -25,8 +25,6 @@ Pricing is Starter at $0, Pro at $249/month, and Enterprise at custom terms. The
 - Memory across runs is limited. Profiles are compared run over run to flag drift, and scores are tracked over time. The evolutionary learning happens only inside a single run.
 - "Memory" appears only as a thing they attack: "Memory Integrity" as a reliability dimension and "memory poisoning" as a scenario (https://compfly.ai/resources/blog/threat-and-reliability-simulations).
 
-**UCR:** not found on the homepage, llms.txt, FAQ, agent-simulation page or any of the blog posts. The term is probably internal or comes from a deck. Ask the requester what it means.
-
 **The prompt-injection post:** "Evaluating Prompt-Injection Controls Beyond Detection", https://compfly.ai/resources/blog/agentdojo
 - **Date and length:** Sep 21, 2026, tagged Research, 13-minute read, about 3,000 words.
 - **Headline style:** "X beyond Y" reframing. The subtitle names the three metrics: "What our AgentDojo experiments revealed about attack success, task completion, and blocking tool responses."

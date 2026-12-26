@@ -42,7 +42,7 @@ A first cut, to be argued in review. Every row has to cite a source or our data,
 
 ## CompFly tie-in: eval generation
 
-CompFly's agent simulation profiles an agent, generates scenarios, and turns failures into runtime rules. Its memory across runs today is drift comparison; learning happens within a run. None of the rivals we checked (LangSmith Engine, Braintrust Loop, Arize Alyx, Patronus Percival, Galileo, Giskard) uses consolidated memory of past eval runs to steer the next round of test generation. That is the natural closing example: the eval generator is itself an agent that should keep procedural memory ("these attack families got through for tool-calling agents with retrieval") and search over past failures. Open question for the author: what "UCR" refers to in the request; it does not appear anywhere on CompFly's site.
+CompFly's agent simulation profiles an agent, generates scenarios, and turns failures into runtime rules. Its memory across runs today is drift comparison; learning happens within a run. None of the rivals we checked (LangSmith Engine, Braintrust Loop, Arize Alyx, Patronus Percival, Galileo, Giskard) uses consolidated memory of past eval runs to steer the next round of test generation. That is the natural closing example: the eval generator is itself an agent that should keep procedural memory ("these attack families got through for tool-calling agents with retrieval") and search over past failures.
 
 ## Outline
 
@@ -85,5 +85,5 @@ A follow-up run, not part of this post: a procedural-only dream (where to look, 
 
 1. Is "two jobs, two budgets" the story, or should the post lead with the audit finding (most misses were inside the task)?
 2. Publish before or after Figure 2 is ready?
-3. Is CompFly's eval-generation workflow the right closing example, and what is UCR?
+3. Is CompFly's eval-generation workflow the right closing example?
 4. Byline and venue: CompFly blog, or a research note linked from it?
