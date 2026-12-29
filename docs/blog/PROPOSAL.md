@@ -50,6 +50,42 @@ Results come from different papers, models and metrics, so compare within a row,
 
 CompFly's agent simulation profiles an agent, generates scenarios, and turns failures into runtime rules. Its memory across runs today is drift comparison; learning happens within a run. None of the rivals we checked (LangSmith Engine, Braintrust Loop, Arize Alyx, Patronus Percival, Galileo, Giskard) uses consolidated memory of past eval runs to steer the next round of test generation; Patronus keeps memory of failures for debugging, and LangSmith names learning over time as a future direction. CompFly's side comes from its public pages (`research/compfly-blogs.md`), not from inside knowledge. That is the natural closing example: the eval generator is itself an agent that should keep procedural memory ("these attack families got through for tool-calling agents with retrieval") and search over past failures.
 
+## Hybrid memory and the dreaming budget (research of 29 Dec)
+
+Reports: `research/hybrid-mechanism.md`, `research/budget-split.md`, and the independent review `research/hybrid-budget-review.md`, which checked 13 of the key numbers against primary sources and wins where they disagree.
+
+**Is "dream the procedure, search the facts, tuned to each other" a good idea?** Yes in direction, with three conditions.
+
+- Notes plus search beats either alone when the notes are curated, gated or linked to their source runs: ExpeL (HotpotQA 28 none, 36 insights, 31 retrieval, 39 both), Anthropic's components post (wiki 48%, search 53%, both 61%, vendor), WikiTrace (79.5, 87.0, 90.2 with links back to source runs). Uncurated combined memory does worse than raw past runs in 7 of 9 settings (arXiv 2610.27406), which is what our arms showed (notes + search 8 of 45, search 10 of 45).
+- Neither post is as adversarial as we framed it. Hatchery's Part 1 describes consolidated memory as a set of pointers into the raw log; its Part 2 gets its gains from search strategies found at test time and ends by asking whether those could be saved across tasks, which is our hypothesis. Letta's post still returns 403; second-hand summaries say it compared the two in separate arms.
+- The best same-paper test of dream vs search cuts against dreaming: in "Scaling Proactive Compute" (arXiv 2612.00191), retrieval matched or beat the offline study at the same prompt size on 2 of 3 benchmarks. The same paper links bad dreams to test-time compute: with a small test-time budget the solver copied a planted wrong answer 71% of the time, with a large one 7%. A cheap executor needs a test-time floor if its memory can be wrong.
+
+**Procedure steering search** has support only in question answering: T²-Cache (arXiv 2612.24730) gated procedure cards lift a Search-R1 agent from 25.1 to 32.0 with fewer tool calls; R²-Mem cuts search rounds 20%. Nobody has tested it on agentic tasks that draw on several sources. In our runs notes seemed to replace search (searched in 16 of 45 tries with notes, 21 of 45 without).
+
+**Inside-task misses.** No paper splits misses into inside and outside the task. Single-sentence procedural rules help agents use information they already have (read after searching, name which source wins, check constraints first), but skills can also displace how the agent reads its inputs and suppress its own checks (arXiv 2607.22520). Our notes arms did not cut inside-task misses.
+
+**Design rules the evidence supports:** write procedure as search-and-check steps, never answers; each rule says when it applies and links to its source runs; admit a rule only after a with/without test; keep the set small (about 30 or fewer); consolidate in batches over raw logs that are kept; use a strong writer. The SkillsBench line "self-generated skills give no benefit" is from its v1 to v3 and was dropped in v4; the leaderboard's Kimi self-dream (4.4% vs 6.7% with no memory) is the firmer evidence that a weak writer hurts.
+
+**How much to spend on dreaming vs test-time compute.** No source measures this split by use case, harness and model, so we cannot give that table with numbers. What exists:
+
+- The break-even rule: building memory pays when cost of build ÷ number of uses + test-time cost with memory < test-time cost without. This is the same amortisation as inference-aware model scaling (Sardana et al., arXiv 2401.00448). Measured break-evens: 2 to 11 tasks for a short offline study and 13 to 37 for a long one (2612.00191); about 10 queries per context for sleep-time compute (2504.13171). Our notes cost about 4% of one 45-try set and did not cut test-time tokens, so they can pay back only through more passes.
+- Who writes matters more than how much is spent: leaderboard dream cost does not predict score ($96 for 13.3%, $0.77 for 26.7%). A strong writer with a cheap executor is the best-supported pattern (DAEDALUS +15.9 points with GPT-5.4 writing vs +6.9 with GPT-5.4-mini).
+- Test-time compute pays where a cheap verifier exists (Snell et al., arXiv 2408.03314; repeated sampling, 2407.21787). Eval generation has one, which argues for test-time sampling.
+- Harnesses publish cadence but not spend: Codex consolidates at startup after 6 idle hours, Devin about daily, unused memories expire after 30 to 90 days; Copilot checks each memory against the code when used rather than curating offline.
+- A memory kept in the prompt prefix is nearly free to read under prompt caching, but each re-dream invalidates the cache; dream cadence has that cost too.
+
+**CompFly eval generation: prior art and our proposal.** Fuzzers keep a minimized corpus of past inputs, consolidate it in cheap batches and replay it (ClusterFuzz, AFL++, Herrera et al. ISSTA 2021). Red-team strategy libraries help: AutoRedTeamer 0.69 vs 0.43 attack success with memory, ASTRA 71.9% to 48.5% without its library (average over 5 targets). Libraries transfer poorly to new targets (Rainbow about 50%; AgentVigil below baseline). Model-written evals (Perez et al. 2022), curiosity-driven red teaming and Anthropic's Bloom and Petri are the lab-side prior art. No tool or paper steers the next round of eval generation with memory of past eval runs.
+
+Our proposal, structure only; every number in it is a starting guess to tune, not a measured value:
+1. Three layers: the raw archive of every scenario and verdict, searched with no model; a minimized regression set of reproduced failures replayed each release; a gated library of attack strategies, agent-profile notes and search recipes, written by a strong model to a new store each time.
+2. Build the library only for an agent that will be tested again many times; measure break-even in scenarios, not cycles.
+3. Each cycle, keep a share of generation outside memory to avoid diversity collapse, a share replaying past failures, and the rest building on proven strategies; reallocate by bandit.
+4. Dream again on a plateau in new failures per dollar, or on agent or model change.
+5. Gates before a new library goes live: it still finds the old failures, finds new ones at least as cheaply as the old library and as a memory-free control, and its runtime rules do not raise false alarms on normal traffic. Use a fresh held-out slice each time, check derived rules with an adaptive memory-free attacker (12 defences reported near zero and fell to adaptive attacks, arXiv 2510.09023), size the gates with error bars, and guard the library against poisoning by the agent under test.
+6. Strong model writes, cheap model generates, with a test-time floor for the cheap model.
+
+The experiment that would turn the guesses into numbers: no memory vs archive search only vs all three layers, scored on new reproduced failures per dollar.
+
 ## Outline
 
 | Section (about 1,300 words in all) | Words | Content | Figure |
