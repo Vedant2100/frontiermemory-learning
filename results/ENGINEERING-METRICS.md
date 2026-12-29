@@ -29,7 +29,29 @@ Counts are per arm. Where a figure spans arms, it is a range over the arms, not 
    - Max/min input tokens across the 3 tries of a task: median 1.8x, 90th percentile 4.4x (195 task-arm groups).
    - This variation is why arm totals move by about 10M tokens by chance (see the spend slide).
 
-## Table
+## Per-arm table first, then summary ranges
+
+## Per arm
+
+45 tries per arm. "–" means the December arms' raw files are still on the down node, or the arm has no such tool.
+
+| Arm | Passed | Input tokens | Cache reads | Output/input | Tokens on failed tries | Minutes pass · fail (median) | 3-try spread | Steps pass · fail (median) | Opened a note | Searched | Shell cmds failed | Agent setup (median) |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| No memory (Nov) | 6/45 | 154.3M | 98.1% | 1.21% | 92% | 5.8 · 11.4 | 1.8x | 11 · 31 | 1/45 | – | 12% | 54 s |
+| No memory (Dec) | 3/45 | 152.9M | – | 1.22% | 92% | 8.2 · 10.3 | 1.8x | – | – | – | – | – |
+| Notes run 1 | 7/45 | 155.1M | 98.1% | 1.24% | 98% | 4.4 · 15.5 | 1.8x | 14 · 36 | 14/45 | – | 13% | 62 s |
+| Notes run 3 | 4/45 | 138.4M | 98.0% | 1.29% | 89% | 6.8 · 10.0 | 1.6x | 14.5 · 27 | 12/45 | – | 7% | 51 s |
+| Notes run 4 | 8/45 | 156.9M | 98.0% | 1.28% | 90% | 9.2 · 12.9 | 1.9x | 20.5 · 23 | 23/45 | – | 10% | 44 s |
+| Search | 10/45 | 153.9M | – | 1.2% | 89% | 6.3 · 9.7 | 1.8x | – | – | 21/45 | – | – |
+| Notes + search | 8/45 | 142.7M | – | 1.31% | 96% | 5.4 · 16.5 | 1.7x | – | – | 16/45 | – | – |
+| Unrelated text | 4/45 | 134.7M | 97.8% | 1.39% | 98% | 9.0 · 12.7 | 2.0x | 19 · 26 | 3/45 | – | 11% | 45 s |
+| Notes, read first | 8/45 | 146.2M | 98.1% | 1.21% | 98% | 4.6 · 13.5 | 1.7x | 11.5 · 35 | 26/45 | – | 11% | 41 s |
+| Notes in prompt | 7/45 | 166.5M | 97.8% | 1.17% | 98% | 5.8 · 17.7 | 1.9x | 9 · 29 | 0/45 | – | 11% | 44 s |
+| Notes, not listed | 9/45 | 153.1M | 98.0% | 1.23% | 83% | 5.3 · 10.8 | 1.8x | 15 · 30 | 1/45 | – | 6% | 55 s |
+| Past runs as files | 9/45 | 150.8M | 98.0% | 1.27% | 97% | 3.9 · 19.3 | 1.9x | 12 · 44.5 | 0/45 | – | 7% | 78 s |
+| Notes in task text | 3/45 | 139.9M | 97.9% | 1.34% | 99% | 5.2 · 10.2 | 1.7x | 12 · 30.5 | 0/45 | – | 15% | 108 s |
+
+## Summary ranges
 
 | Metric | Value | Scope |
 |---|---|---|
