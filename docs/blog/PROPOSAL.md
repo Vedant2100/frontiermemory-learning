@@ -31,14 +31,20 @@ We present this as a hypothesis with supporting evidence, not as a result. The s
 
 ## Recommendation table the post would include
 
-A first cut, to be argued in review. Every row has to cite a source or our data, or be marked as our proposal.
+Rows are workflow families taken from industry and benchmark data (Menlo Ventures 2026, Anthropic Economic Index, LangChain, Google Cloud agent types, Huang et al. 2026). Columns are the properties the memory papers name as driving the choice: whether work recurs and queries are predictable, how fast facts change, and model strength. The value of each property per row is our reading; no source measures it per workflow. Eval generation is our own case, not a literature category. Details: `research/workflow-taxonomy.md`, `research/workflow-evidence.md`, checked in `research/workflow-verification.md` (which overrides the other two).
 
-| Situation | Lean toward | Why |
-|---|---|---|
-| High volume, repeated procedure, cheaper model (support, alert triage) | Offline procedure, written by a strong model, checked before use | Our proposal. Procedure repeats, so it amortises (Letta's sleep-time paper: precompute pays when queries are predictable). Support vendors and Elastic already deliver procedure ahead of time, but human-written; no source shows model-written procedure gated by an eval |
-| Frontier model, open-ended work (coding agents) | Raw-log search, small injected memory | Frontier models gained nothing from a notes wiki on top of search (Hatchery, CL-Bench) |
-| Facts that change (accounts, tickets, prices) | Search over the record | Summaries go stale; keep the raw store (arXiv 2605.12978: consolidated memory can decay while raw episodes hold up) |
-| Eval generation (CompFly's workflow) | Procedural memory of past eval runs, plus search over past failing cases | None of the six eval vendors we checked does this; Patronus (memory for debugging) and LangSmith (on its roadmap) come closest |
+| Workflow | Same steps repeat? | Facts change? | Lean toward | Measured evidence (gain vs no memory, same paper) |
+|---|---|---|---|---|
+| Coding | Rarely | Per repo | Small distilled memory, plus more tries checked by tests | Distilled experience +3 to +17 pts (ReasoningBank, Agent KB); raw trajectories about 0 (Synapse, CTIM-Rover); sampling with a scorer +7 (Claude 4) |
+| Customer support | Yes, policy-bound | Account facts | Procedure written ahead, plus search over the account | Distilled playbooks +6 to +16 pts (DAEDALUS on τ²-retail and AppWorld); similarity retrieval +8 to +21 for 4 to 8B models (MemComposer) |
+| Back-office operations | Yes, private | Slowly | Procedure written ahead, validated per workflow | AutomationBench: ExpeL +10.9, but ReasoningBank and ACE fall below no memory (DAEDALUS reimplementations) |
+| Research and knowledge QA | Varies | Slowly | Search and more compute; a wiki if questions repeat | Agent KB GAIA +6 to +9, none on the hardest level; token use explains 80% of BrowseComp variance (Anthropic, vendor) |
+| Personal assistants | Little | Fast | Search over the raw record | Plain RAG 61.0 beats Mem0 53.6 on LongMemEval-S (LightMem, ICLR 2026) |
+| Data and analytics | Partly | Schema stable | Search for strong models, notes for weaker ones | Hatchery CL-Bench (vendor): raw logs Opus +0.35, Haiku +0.08; wiki on top +0.13 to +0.23 weak, about 0 frontier |
+| Security triage | Yes | Per incident | Procedure written ahead, not more compute | AmpUp ORCA (vendor, Haiku): notes 35% vs search 8% vs none 6%; more reasoning does not improve triage (arXiv 2612.08243) |
+| Eval generation (our case) | Yes | Per agent tested | Procedure from past eval runs, plus search over past failures | Red teaming: AutoDAN-Turbo strategy library 57.7% ASR vs 22.8 to 33.1% (ICLR 2025); no study steers test generation with memory of past eval runs |
+
+Results come from different papers, models and metrics, so compare within a row, not across rows. Most are on 2024 to 2025 models; the security, data and some support rows rest on vendor posts without variance.
 
 ## CompFly tie-in: eval generation
 
